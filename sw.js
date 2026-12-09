@@ -2,7 +2,7 @@
 // The page is always fetched fresh when online (so updates arrive at once); the saved copy is
 // only used offline. The app reloads itself when a new version of this file is installed. Data never goes through here (sign-in and the api go straight to Supabase),
 // except Drive videos for the app's own player, streamed from Drive (see driveVideo below).
-const VERSION = '4d78b55037df';
+const VERSION = '3a081366a8ba';
 const CACHE = 'katal-' + VERSION;
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
@@ -69,6 +69,9 @@ self.addEventListener('fetch', (e) => {
   }
   if (new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
+    // Only this app's own page; other pages on the site (projects/, test/) have their own worker or none.
+    const root = new URL('./', self.registration.scope).pathname;
+    if (here.pathname !== root && here.pathname !== root + 'index.html') return;
     // Always asks the server whether the page changed (cheap: it answers "not changed"), so a new version shows at once.
     e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./', copy)); }

@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KATAL">
 <meta name="format-detection" content="telephone=no">
-<script>window.KATAL_PWA = true; window.KATAL_VERSION = '4d78b55037df';</script>
+<script>window.KATAL_PWA = true; window.KATAL_VERSION = '3a081366a8ba';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -106,7 +106,11 @@ h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 650; letter-spacing: -.0
 .top-new { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .top-new:hover { background: rgba(255,255,255,.2); }
 .top-new svg { width: 14px; height: 14px; }
-@media (max-width: 560px) { .topbar.has-new .brandmark .sep, .topbar.has-new .brandmark .team, .topbar.has-new .brandmark .testtag { display: none; } .topbar.has-new { gap: 8px; } .top-new { padding: 0 10px 0 7px; } }
+@media (max-width: 560px) { .topbar.has-new .brandmark .sep, .topbar.has-new .brandmark .team, .topbar.has-new .brandmark .testtag { display: none; } .topbar.has-new { gap: 8px; } .top-new { padding: 0 10px 0 7px; } .topbar.has-new .me-btn .nm { display: none; } .topbar.has-new .me-btn { padding-left: 0; } }
+@media (max-width: 480px) { .topbar.has-new { gap: 6px; } .topbar.has-new .find-btn, .topbar.has-new .chat-btn { width: 32px; height: 32px; } .topbar.has-new .find-btn svg { width: 17px; height: 17px; } .topbar.has-new .top-new { padding: 0 9px 0 6px; font-size: 12.5px; gap: 4px; } }
+@media (max-width: 420px) { .topbar.has-new { gap: 4px; } .topbar.has-new .top-new { padding: 0 8px 0 5px; } }
+@media (max-width: 389px) { .topbar.has-new .top-new svg { display: none; } .topbar.has-new .top-new { padding: 0 9px; } }
+@media (max-width: 340px) { .topbar.has-new .brandmark img { height: 11px; } }
 .chat-btn .dot { position: absolute; top: -3px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; line-height: 1; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--brand); }
 .topbar.as .chat-btn .dot { box-shadow: 0 0 0 2px #3a2f1c; }
 .asbar { display: flex; align-items: center; gap: 10px; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); background: var(--gold-soft); color: var(--gold-ink); font-size: 13px; }
@@ -1459,6 +1463,7 @@ const ICONS = {
   calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  building: '<path d="M4 21V6.5L12 3v18M12 8.5l8 3V21M2.5 21h19M7 8v.01M7 11.5v.01M7 15v.01M15.5 14.5v.01M15.5 17.5v.01"/>',
   upload: '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -3428,6 +3433,7 @@ function appShell() {
       S.viewAs ? h('button', { class: 'aspill', onclick: leaveAccount }, S.viewAs.name + '\'s account · Back') : null,
       isStaff() && !S.viewAs ? h('button', { type: 'button', class: 'top-new', onclick: () => quickTaskSheet() }, icon('plus'), 'Task') : null,
       isAdmin() && !S.viewAs ? h('button', { type: 'button', class: 'top-new', onclick: () => calSheet(null) }, icon('plus'), 'Post') : null,
+      projectsButton(),
       searchButton(),
       chatButton(),
       h('button', { class: 'me-btn', onclick: S.viewAs ? leaveAccount : accountSheet, 'aria-label': S.viewAs ? 'Back to your account' : 'Your account' },
@@ -3610,6 +3616,14 @@ function searchSheet() {
 }
 function searchButton() {
   return h('button', { type: 'button', class: 'find-btn', 'aria-label': 'Find by code or name', onclick: searchSheet }, icon('search'));
+}
+/** Projects page: in the installed app it opens inside the app; from the Apps Script page it opens the app's site. */
+const PROJECTS_URL = 'https://orwaaah.github.io/katal-team/projects/';
+function projectsButton() {
+  return h('button', { type: 'button', class: 'find-btn', 'aria-label': 'Projects', title: 'Projects', onclick: () => {
+    if (window.KATAL_PWA) location.href = 'projects/';
+    else window.open(PROJECTS_URL, '_blank', 'noopener');
+  } }, icon('building'));
 }
 function chatButton() {
   const n = S.chat.unread;
