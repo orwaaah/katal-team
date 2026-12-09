@@ -63,7 +63,10 @@ select.in:has(>option[value=""]:checked){color:#5b5c64}select.in option{color:va
 .btn:disabled{opacity:.55;cursor:default}
 :is(.btn,.chip,.add,.x,.plus,a,tr.row,summary,.ms-opt):focus-visible{outline:2px solid var(--pri-ink);outline-offset:2px}
 /* home */
-.ch{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ch{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}.ch>div:first-child{margin-inline-end:auto}
+.mgrid{display:grid;gap:10px}.mgrid .fld{margin:0 0 14px}.mgrid .fld:last-child{margin-bottom:0}
+.nolg{display:inline-grid;place-items:center;width:56px;height:30px;border-radius:6px;border:1px dashed var(--line);color:var(--mute);font-size:11px;flex:none}
+.mtags{display:flex;flex-wrap:wrap;gap:6px}.mh{font-size:17px;margin:22px 0 10px}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
 .search{position:relative;flex:2 1 220px}
 .search svg{position:absolute;inset-inline-start:12px;top:50%;translate:0 -50%;color:var(--mute);pointer-events:none}
@@ -214,6 +217,7 @@ table.home td{white-space:nowrap}.mmeta{display:none}
 .imp{border-color:var(--pri);background:var(--pri-soft);padding:14px 18px;margin-bottom:12px}.imp b{display:block}
 .imp ul{margin:8px 0 0;padding-inline-start:18px;color:var(--ink2);font-size:14px}.imp li{margin:2px 0}
 .imp .note{color:var(--ink2)}
+.iq{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.iq p{margin:0 0 8px;font-size:14.5px}.iq .lp{flex-wrap:wrap}.iq select{max-width:320px}
 .vup{font-size:13px;height:32px;padding:0 12px}
 .hooks{display:grid;gap:10px;margin-top:12px}
 .hook{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft)}
@@ -264,7 +268,7 @@ table.home td{white-space:nowrap}.mmeta{display:none}
 <section id="v-home">
  <div class="ph"><h1>Projects</h1></div>
  <div class="card pad">
-  <div class="ch"><div><h2>Current projects</h2><div class="lead" id="count">Off-plan projects</div></div><label class="btn sm up w imp-l" title="Import a project from the template CSV"><input type="file" id="imp" accept=".csv,.txt,text/csv,text/plain"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span>Import CSV</span></label></div>
+  <div class="ch"><div><h2>Current projects</h2><div class="lead" id="count">Off-plan projects</div></div><label class="btn sm up w imp-l" title="Import a project from the template CSV"><input type="file" id="imp" accept=".csv,.txt,text/csv,text/plain"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span>Import CSV</span></label><a class="btn sm w" href="#manage">Developers &amp; areas</a></div>
   <div class="filters">
    <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Search by project name" autocomplete="off" aria-label="Search by project name"></label>
    <select class="in" id="f-dev" aria-label="Developer"><option value="">All developers</option></select>
@@ -281,6 +285,7 @@ table.home td{white-space:nowrap}.mmeta{display:none}
 </section>
 <section id="v-proj" hidden></section>
 <section id="v-form" hidden></section>
+<section id="v-manage" hidden></section>
 <section id="v-auth" hidden>
  <div class="card pad auth">
   <h1>Sign in</h1>
@@ -357,7 +362,7 @@ const mpText=pl=>[isNum(pl.dpPct)?pct(pl.dpPct)+' down payment':'',pl.plan?planL
 const blank=()=>({name:'',developer:'',type:'',brand:'',units:[],emirate:'',area:'',subArea:'',price:null,dpPct:null,plan:'',morePlans:[],handoverQ:null,handoverY:null,handoverDate:'',availableUnits:null,
  features:{selling:[],nearby:[],amenities:[],keywords:[]},hooks:[],hasOffers:false,plans:[],
  offers:{cash:{on:false,pct:null,end:''},general:{on:false,pct:null,end:''},payGet:{on:false,pay:null,get:null,end:''},occasion:{on:false,kind:'',name:'',pct:null,end:''}},
- waiver:{on:false,pct:2},links:{official:'',media:''},contracted:null,files:{catalog:null,images:[],logo:null}});
+ waiver:{on:false,pct:2},links:{official:'',media:''},files:{catalog:null,images:[],logo:null}});
 const merge=(a,b)=>{if(isObj(b))for(const k in b){if(b[k]===undefined||(isObj(a[k])&&!isObj(b[k])))continue;a[k]=isObj(a[k])?merge(a[k],b[k]):b[k]}return a};
 const norm=d=>{const p=merge(blank(),JSON.parse(JSON.stringify(d||{})));
  p.units=Array.isArray(p.units)?p.units.filter(u=>isObj(u)&&u.type).map(u=>({...u,type:String(u.type),rooms:Array.isArray(u.rooms)?u.rooms.filter(isNum):[]})):[];
@@ -374,7 +379,7 @@ const norm=d=>{const p=merge(blank(),JSON.parse(JSON.stringify(d||{})));
 const SB_URL='https://gsalqgczyoekswljfemz.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzYWxxZ2N6eW9la3N3bGpmZW16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwMDI0MjgsImV4cCI6MjEwNzU3ODQyOH0.EZCErYT0yfSO6m_bmgxfwgXXvct_2u8KQI5zNlelR6k';
 const BUCKET='kp-files',EMAIL_DOMAIN='katal.team',CACHE_KEY='kp.cache.v1';
-const S={db:null,assets:null,downloads:null,can:null,me:null,auth:false,projects:new Map(),devLogos:new Map(),saved:{},got:false,fresh:false,slow:false,noDb:false,err:'',cur:null,up:0,rendering:false};
+const S={db:null,assets:null,downloads:null,can:null,me:null,auth:false,projects:new Map(),devs:new Map(),saved:{},got:false,fresh:false,slow:false,noDb:false,err:'',cur:null,up:0,rendering:false};
 const FL={q:'',dev:'',area:'',min:null,max:null,age:''};
 const SORTS=[['new','Newest first'],['old','Oldest first'],['priceUp','Price: low to high'],['priceDown','Price: high to low'],['name','Name (A–Z)'],['area','Area (A–Z)'],['dev','Developer (A–Z)'],['ho','Handover (soonest)'],['done','Completion (highest)']];
 let SORT='new';
@@ -398,7 +403,28 @@ const featLines=p=>{const seen=new Set();return [...p.features.selling,...p.feat
 const featText=p=>featLines(p).map(v=>'• '+v).join('\n');
 const devKey=n=>String(n||'').trim().toLowerCase();
 const devId=n=>{n=devKey(n);let h=5381;for(const c of n)h=((h*33)^c.codePointAt(0))>>>0;return 'd-'+(n.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'x')+'-'+h.toString(36)};
-const devLogoOf=n=>n?S.devLogos.get(devKey(n))||null:null;
+const devOf=n=>n?S.devs.get(devKey(n))||null:null;
+const devLogoOf=n=>(devOf(n)||{}).logo||null;
+// Contracted with the developer is set once for the developer, not for each project.
+const devContracted=n=>{const d=devOf(n);return d?d.contracted:null};
+/* The same name written in different ways ("AlReem", "Al-Reem", "Reem Island"; "Aldar Properties PJSC") gets one key:
+   no capitals, spaces, dashes or "Al", and no general words. A one-letter difference is NOT the same name (Al Reef / Al Reem). */
+const AREA_WORDS=new Set(['island','islands','city','district','area','community','the','al','el']);
+const DEV_WORDS=new Set(['properties','property','real','estate','realestate','development','developments','developer','developers','holding','holdings','group','llc','ltd','limited','pjsc','psc','co','company','investment','investments','fze','fzco','inc','the','al','el']);
+const nameKey=(v,words)=>{const toks=String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+ const keep=toks.filter(w=>!words.has(w)).map(w=>w.length>4&&w.startsWith('al')?w.slice(2):w);
+ return(keep.length?keep:toks).join('')};
+const kWords=k=>k==='dev'?DEV_WORDS:AREA_WORDS;
+// Other names Orwah matched once (on import or by merging): {k:'dev'|'area', e (areas), from: key, to: name, name: as written}.
+const aliasTo=(k,e,v)=>{const key=nameKey(v,kWords(k));if(!key)return null;const a=(S.saved.aliases||[]).find(x=>x.k===k&&x.from===key&&(k!=='area'||x.e===e));return a?a.to:null};
+const merged=(k,e,v)=>{const t=aliasTo(k,e,v);return t!=null&&t!==v};
+/** An existing name for v: the same spelling, a name matched before, or the one name with the same key. */
+function matchName(v,list,k,e){
+ v=String(v||'').trim().replace(/\s+/g,' ');if(!v)return{hits:[]};
+ const ex=list.find(x=>x.toLowerCase()===v.toLowerCase());if(ex)return{v:ex,hits:[]};
+ const al=aliasTo(k,e,v);if(al)return{v:al,hits:[]};
+ const key=nameKey(v,kWords(k)),hits=[...new Set(list.filter(x=>nameKey(x,kWords(k))===key))];
+ return hits.length===1?{v:hits[0],hits:[]}:{hits}}
 function offerItems(p){
  const out=[];if(!p.hasOffers)return out;
  for(const pl of p.plans){const parts=[];if(isNum(pl.dpPct))parts.push(pct(pl.dpPct)+' down payment');if(pl.plan)parts.push(planLabel(pl.plan));
@@ -422,7 +448,7 @@ const CHECKS=[
  ['Selling points',p=>p.features.selling.length>0,0],['Nearby',p=>p.features.nearby.length>0,0],['Amenities',p=>p.features.amenities.length>0,0],['Keywords',p=>p.features.keywords.length>0,0],
  ["Developer's link",p=>!!p.links.official,0],['Images / data link',p=>!!p.links.media,0],
  ['Catalog',p=>!!(isObj(p.files.catalog)&&p.files.catalog.id),0],['Images',p=>p.files.images.length>0,0],
- ['Contracted with developer',p=>p.contracted===true||p.contracted===false,0]];
+ ['Contracted with developer',p=>devContracted(p.developer)!==null,0]];
 const status=p=>{const miss=[],missB=[];let ok=0;for(const[l,f,b]of CHECKS){if(f(p))ok++;else{miss.push(l);if(b)missB.push(l)}}return{pct:Math.round(ok/CHECKS.length*100),miss,missB}};
 const badges=p=>{let h='';const n=offerItems(p).filter(i=>i.active).length,st=status(p);
  if(st.missB.length)h+=`<span class="bd bad" title="Missing: ${esc(st.missB.join(', '))}">Missing info</span>`;
@@ -438,10 +464,10 @@ const allList=name=>{const s=new Set(DEF[name]||[]);
   if(name==='brands'&&p.brand)s.add(String(p.brand));
   if(name==='unitTypes')for(const u of p.units)s.add(u.type);
   if(p.features[name])for(const v of p.features[name])s.add(v)}
- return [...s]};
+ return name==='developers'?[...s].filter(v=>!merged('dev',null,v)):[...s]};
 const places=()=>{const out=[];for(const o of S.saved.places||[])if(isObj(o)&&typeof o.e==='string'&&o.e)out.push(o);for(const p of S.projects.values())if(p.emirate)out.push({e:String(p.emirate),a:String(p.area||''),s:String(p.subArea||'')});return out};
 const emiratesL=()=>{const s=new Set(EMIRATES);for(const o of places())s.add(o.e);return[...s]};
-const areasL=e=>{const s=new Set(AREAS[e]||[]);for(const o of places())if(o.e===e&&typeof o.a==='string'&&o.a)s.add(o.a);return[...s]};
+const areasL=e=>{const s=new Set(AREAS[e]||[]);for(const o of places())if(o.e===e&&typeof o.a==='string'&&o.a)s.add(o.a);return[...s].filter(a=>!merged('area',e,a))};
 const subsL=(e,a)=>{const s=new Set(SUBS[e+'|'+a]||[]);for(const o of places())if(o.e===e&&o.a===a&&typeof o.s==='string'&&o.s)s.add(o.s);return[...s]};
 const blobUrl=f=>f&&f.id?SB_URL+'/storage/v1/object/public/'+BUCKET+'/'+String(f.id).split('/').map(encodeURIComponent).join('/'):'';
 const isLink=u=>/^https:\/\//i.test(u||'');
@@ -534,7 +560,7 @@ function renderProj(id){
 <dt>Developer's official link</dt><dd>${link(p.links.official)}</dd>
 <dt>Images / data link</dt><dd>${link(p.links.media)}</dd>
 <dt>Catalog (PDF)</dt><dd>${isObj(c)&&c.id?`<a href="${blobUrl(c)}" target="_blank" rel="noopener">${esc(c.name||'Open catalog')}</a>`:'—'}</dd>
-<dt>Contracted with developer?</dt><dd>${p.contracted===true?'Yes':p.contracted===false?'No':'—'}</dd>
+<dt>Contracted with developer?</dt><dd>${devContracted(p.developer)===true?'Yes':devContracted(p.developer)===false?'No':'—'}</dd>
 <dt>Images</dt><dd>${imgs.length?`<div class="imgs">${imgs.map(f=>`<a href="${blobUrl(f)}" target="_blank" rel="noopener"><img src="${blobUrl(f)}" alt="${esc(f.name||'')}" loading="lazy"></a>`).join('')}</div>`:'—'}</dd></dl>`;
  const filesN=(isObj(c)&&c.id?1:0)+imgs.length;
  const hooks=p.hooks.length?`<div class="hooks">${p.hooks.map((t,i)=>`<div class="hook"><p>${esc(t)}</p><button type="button" class="btn sm" data-act="copyh" data-v="${i}">Copy</button></div>`).join('')}</div>`:'<p class="note">No hooks yet.</p>';
@@ -546,7 +572,7 @@ ${sec('Units',p.units.length?esc(p.units.map(u=>u.type).join(', ')):'None',units
 ${sec('Features',nft?nft+(nft===1?' item':' items'):'None',feats)}
 ${sec('Offers',act?act+' active':oi.length?'Expired':'None',offers)}
 ${sec('Waiver',hasWaiver(p)?'ADGM '+esc(pct(p.waiver.pct)):'None',wv)}
-${sec('Links & files',[p.contracted===true?'Contracted':'',filesN?filesN+(filesN===1?' file':' files'):''].filter(Boolean).join(' · '),links)}
+${sec('Links & files',[devContracted(p.developer)===true?'Contracted':'',filesN?filesN+(filesN===1?' file':' files'):''].filter(Boolean).join(' · '),links)}
 ${sec('Hooks',p.hooks.length?p.hooks.length+(p.hooks.length===1?' hook':' hooks'):'None',hooks)}
 </div>
 <div class="exp">${S.downloads?`<button type="button" class="btn pri" data-act="pdf" id="pdf-btn">Export PDF</button>`:'<span class="note">PDF export isn\'t available in this view.</span>'}</div>`;
@@ -597,7 +623,7 @@ async function exportPdf(id,btn){
   const pLogo=await pdfLogo(p.files.logo,150,62),dLogo=await pdfLogo(devLogoOf(p.developer),118,36);
   const doc=new jsPDF({unit:'pt',format:'a4'});
   const W=595.28,H=841.89,M=44,CW=W-2*M,FOOT=64;let y=0;
-  const NAVY=[29,53,87],GOLD=[179,148,99],GSOFT=[247,242,234],INK=[24,31,42],MUTE=[108,114,126],LINE=[226,229,235],SHADE=[240,243,248],ZEB=[250,251,253],WHITE=[255,255,255],PALE=[201,212,228];
+  const DARK=[17,17,17],GOLD=[179,148,99],GSOFT=[247,242,234],INK=[24,24,24],MUTE=[110,110,110],LINE=[226,226,226],SHADE=[243,243,243],ZEB=[250,250,250],WHITE=[255,255,255],PALE=[205,205,205];
   const fill=c=>doc.setFillColor(...c),stroke=c=>doc.setDrawColor(...c),color=c=>doc.setTextColor(...c);
   const font=(s,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(s)};
   const t=s=>String(s??'').replace(/[–—]/g,'-').replace(/[•·]/g,'·').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/²/g,'').replace(/[^\x20-\x7E\xA0-\xFF\n]/g,'?');
@@ -608,7 +634,7 @@ async function exportPdf(id,btn){
   let hh=34;if(pLogo)hh+=pLogo.h+16+16;hh+=nameL.length*28;
   if(dLogo)hh+=8+dLogo.h+12;else if(p.developer)hh+=22;
   const loc=locTxt(p);if(loc)hh+=18;hh+=24;
-  fill(NAVY);doc.rect(0,0,W,hh,'F');fill(GOLD);doc.rect(0,hh,W,3,'F');
+  fill(DARK);doc.rect(0,0,W,hh,'F');fill(GOLD);doc.rect(0,hh,W,3,'F');
   font(8,1);color(GOLD);doc.text('PROJECT PROFILE',W-M,30,{align:'right',charSpace:1.6});
   y=34;
   if(pLogo){fill(WHITE);doc.roundedRect(M,y,pLogo.w+20,pLogo.h+16,6,6,'F');doc.addImage(pLogo.data,'PNG',M+10,y+8,pLogo.w,pLogo.h);y+=pLogo.h+16+16}
@@ -620,48 +646,49 @@ async function exportPdf(id,btn){
 
   /* the four key figures */
   const am=dpAmt(p);
-  const stats=[['STARTING PRICE',priceM(p.price),''],['DOWN PAYMENT',isNum(p.dpPct)?pct(p.dpPct):'-',am!=null?aed(am):''],['PAYMENT PLAN',p.plan?planLabel(p.plan):'-',''],['HANDOVER',hoText(p)==='—'?'-':hoText(p),'']];
-  const gap=10,cw=(CW-gap*3)/4,ch=66;
+  const stats=[isNum(p.price)&&['STARTING PRICE',priceM(p.price),''],isNum(p.dpPct)&&['DOWN PAYMENT',pct(p.dpPct),am!=null?aed(am):''],p.plan&&['PAYMENT PLAN',planLabel(p.plan),''],hoText(p)!=='—'&&['HANDOVER',hoText(p),'']].filter(Boolean);
+  const gap=10,cw=(CW-gap*(stats.length-1))/Math.max(1,stats.length),ch=66;
   stats.forEach(([k,v,sub],i)=>{const x=M+i*(cw+gap);
    fill(GSOFT);doc.roundedRect(x,y,cw,ch,6,6,'F');fill(GOLD);doc.rect(x,y+12,2.5,ch-24,'F');
    font(7.2,1);color(MUTE);doc.text(k,x+12,y+19,{charSpace:.7});
    let fs=13.5;font(fs,1);let lines=[t(v)];
    if(doc.getTextWidth(lines[0])>cw-20){fs=10.5;font(fs,1);lines=doc.splitTextToSize(t(v),cw-20).slice(0,2)}
-   color(NAVY);lines.forEach((l,j)=>doc.text(l,x+12,y+37+j*(fs+2)));
+   color(DARK);lines.forEach((l,j)=>doc.text(l,x+12,y+37+j*(fs+2)));
    if(sub){font(8.2);color(MUTE);doc.text(t(sub),x+12,y+ch-10)}});
-  y+=ch+26;
+  if(stats.length)y+=ch+26;
 
-  const head=s=>{room(52);font(12.5,1);color(NAVY);doc.text(t(s),M,y+10);fill(GOLD);doc.rect(M,y+17,26,2.2,'F');y+=30};
+  const head=s=>{room(52);font(12.5,1);color(DARK);doc.text(t(s),M,y+10);fill(GOLD);doc.rect(M,y+17,26,2.2,'F');y+=30};
   /* a two-column table: shaded label column, zebra rows */
   const LW=158;
   const table=rows=>{stroke(LINE);doc.setLineWidth(.6);doc.line(M,y,M+CW,y);
    rows.forEach(([k,v,url],i)=>{font(10);const lines=doc.splitTextToSize(t(v),CW-LW-24);const rh=Math.max(25,lines.length*13+12);
     if(room(rh)){stroke(LINE);doc.line(M,y,M+CW,y)}
     fill(SHADE);doc.rect(M,y,LW,rh,'F');fill(i%2?ZEB:WHITE);doc.rect(M+LW,y,CW-LW,rh,'F');
-    font(9.5,1);color(NAVY);doc.text(t(k),M+12,y+16);
-    font(10);if(url){doc.setTextColor(43,82,140);lines.forEach((l,j)=>doc.textWithLink(l,M+LW+12,y+16+j*13,{url}))}else{color(INK);doc.text(lines,M+LW+12,y+16)}
+    font(9.5,1);color(DARK);doc.text(t(k),M+12,y+16);
+    font(10);color(INK);if(url){stroke(INK);doc.setLineWidth(.5);lines.forEach((l,j)=>{doc.textWithLink(l,M+LW+12,y+16+j*13,{url});doc.line(M+LW+12,y+18+j*13,M+LW+12+doc.getTextWidth(l),y+18+j*13)});stroke(LINE);doc.setLineWidth(.6)}else doc.text(lines,M+LW+12,y+16)
     stroke(LINE);doc.line(M,y+rh,M+CW,y+rh);y+=rh});
    y+=22};
 
-  head('Project details');
+  // Only what is filled in: an empty field isn't shown at all.
   const det=[];
   if(p.developer)det.push(['Developer',p.developer]);
-  det.push(['Project type',p.type||'-']);if(p.brand)det.push(['Brand',p.brand]);
-  det.push(['Location',loc||'-'],['Available units',unitsCount(p)==='—'?'-':unitsCount(p)]);
-  for(const pl of p.morePlans)det.push([mpLabel(pl)+' plan',mpText(pl).replace('—','-')]);
+  if(p.type)det.push(['Project type',p.type]);if(p.brand)det.push(['Brand',p.brand]);
+  if(loc)det.push(['Location',loc]);if(isNum(p.availableUnits))det.push(['Available units',unitsCount(p)]);
+  for(const pl of p.morePlans){const tx=mpText(pl);if(tx!=='—')det.push([mpLabel(pl)+' plan',tx])}
   if(hasWaiver(p))det.push(['ADGM fee waiver',pct(p.waiver.pct)]);
-  det.push(['Date added',fdate(p.createdAt)]);
-  table(det);
+  if(det.length){head('Project details');table(det)}
 
   if(p.units.length){
    head('Units');
-   const cols=[['Unit type',122],['Bedrooms',92],['Size',92],['Starting price',100],['Price / sq ft',CW-406]];
-   const hdr=()=>{fill(NAVY);doc.rect(M,y,CW,24,'F');font(8.6,1);color(WHITE);let x=M;for(const[c,w]of cols){doc.text(c.toUpperCase(),x+10,y+15.5,{charSpace:.4});x+=w}y+=24};
+   const ALL=[['Unit type',122,u=>u.type],['Bedrooms',92,u=>roomsTxt(u.rooms,'-')],['Size',92,u=>isNum(u.size)?nf.format(u.size)+' sq ft':''],['Starting price',100,u=>isNum(u.price)?priceM(u.price):''],['Price / sq ft',CW-406,u=>{const v=ppsOf(u);return v?'AED '+nf.format(v):''}]];
+   const used=ALL.filter((c,j)=>j===0||p.units.some(u=>c[2](u))),rest=used.slice(1).reduce((a,c)=>a+c[1],0);
+   const cols=used.map((c,j)=>[c[0],j===0?122:rest?c[1]*(CW-122)/rest:CW-122,c[2]]);
+   const hdr=()=>{fill(DARK);doc.rect(M,y,CW,24,'F');font(8.6,1);color(WHITE);let x=M;for(const[c,w]of cols){doc.text(c.toUpperCase(),x+10,y+15.5,{charSpace:.4});x+=w}y+=24};
    room(48);hdr();
-   p.units.forEach((u,i)=>{const v=ppsOf(u);const cells=[u.type,roomsTxt(u.rooms,'-')||'-',isNum(u.size)?nf.format(u.size)+' sq ft':'-',isNum(u.price)?priceM(u.price):'-',v?'AED '+nf.format(v):'-'];
+   p.units.forEach((u,i)=>{const cells=cols.map(c=>c[2](u));
     if(room(25))hdr();
     fill(i%2?ZEB:WHITE);doc.rect(M,y,CW,25,'F');let x=M;
-    cells.forEach((c,j)=>{font(10,j===0);color(j===0?NAVY:INK);doc.text(doc.splitTextToSize(t(c),cols[j][1]-14)[0]||'',x+10,y+16);x+=cols[j][1]});
+    cells.forEach((c,j)=>{font(10,j===0);color(j===0?DARK:INK);doc.text(doc.splitTextToSize(t(c),cols[j][1]-14)[0]||'',x+10,y+16);x+=cols[j][1]});
     stroke(LINE);doc.setLineWidth(.6);doc.line(M,y+25,M+CW,y+25);y+=25});
    y+=22}
 
@@ -673,10 +700,10 @@ async function exportPdf(id,btn){
     let x=M;const CH=21,PX=9,GP=6;
     for(const it of items){font(9.5);const s=t(it),w=doc.getTextWidth(s)+PX*2;
      if(w>CW){const ls=doc.splitTextToSize(s,CW-PX*2),h=ls.length*12+9;if(x>M){y+=CH+GP;x=M}room(h+GP);
-      fill(GSOFT);doc.roundedRect(M,y,CW,h,6,6,'F');color(NAVY);doc.text(ls,M+PX,y+14);y+=h+GP;continue}
+      fill(GSOFT);doc.roundedRect(M,y,CW,h,6,6,'F');color(DARK);doc.text(ls,M+PX,y+14);y+=h+GP;continue}
      if(x+w>M+CW){x=M;y+=CH+GP}
      if(room(CH+GP))x=M;
-     fill(GSOFT);doc.roundedRect(x,y,w,CH,10,10,'F');color(NAVY);doc.text(s,x+PX,y+14.2);x+=w+GP}
+     fill(GSOFT);doc.roundedRect(x,y,w,CH,10,10,'F');color(DARK);doc.text(s,x+PX,y+14.2);x+=w+GP}
     y+=CH+18}
    y+=4}
 
@@ -687,20 +714,18 @@ async function exportPdf(id,btn){
    font(10);const wrapped=lines.map(l=>({...l,ls:doc.splitTextToSize(l.s,CW-44)}));
    const bh=40+wrapped.reduce((a,l)=>a+l.ls.length*13+5,0);
    room(bh+10);fill(GSOFT);stroke(GOLD);doc.setLineWidth(.9);doc.roundedRect(M,y,CW,bh,8,8,'FD');
-   font(12,1);color(NAVY);doc.text('Offers',M+16,y+22);let yy=y+38;
+   font(12,1);color(DARK);doc.text('Offers',M+16,y+22);let yy=y+38;
    for(const l of wrapped){fill(l.on?GOLD:MUTE);doc.circle(M+20,yy-3.2,2.2,'F');font(10);color(l.on?INK:MUTE);doc.text(l.ls,M+30,yy);yy+=l.ls.length*13+5}
    y+=bh+24}
 
-  head('Links');
   const lk=[];
-  lk.push(isLink(p.links.media)?['Images / data',p.links.media,p.links.media]:['Images / data','Not added']);
+  if(isLink(p.links.media))lk.push(['Images / data',p.links.media,p.links.media]);
   if(isLink(p.links.official))lk.push(["Developer's link",p.links.official,p.links.official]);
-  lk.push(['Contracted with developer',p.contracted===true?'Yes':p.contracted===false?'No':'-']);
-  table(lk);
+  if(lk.length){head('Links');table(lk)}
 
   const n=doc.getNumberOfPages();
   for(let i=1;i<=n;i++){doc.setPage(i);fill(GOLD);doc.rect(M,H-46,CW,.8,'F');
-   const KM='KATAL Marketing Department';font(8.5,1);color(NAVY);doc.text(KM,M,H-28);const kw=doc.getTextWidth(KM);
+   const KM='KATAL Marketing Department';font(8.5,1);color(DARK);doc.text(KM,M,H-28);const kw=doc.getTextWidth(KM);
    font(8.5);color(MUTE);const rest=[p.name,p.developer].filter(Boolean).join('  ·  ');if(rest)doc.text(t('  ·  '+rest),M+kw,H-28)}
   const blob=doc.output('blob');
   const fpart=v=>String(v||'').replace(/[^\w\- &]+/g,'').trim().replace(/\s+/g,' ');
@@ -744,7 +769,12 @@ const msMenu=list=>{const q=(F._ms===list?F._msq:'').trim(),ql=q.toLowerCase(),c
 const msBox=(list,ph)=>`<div class="ms" data-list="${list}"><div class="ms-box">${F.features[list].map(v=>`<span class="ms-tag">${esc(v)}<button type="button" data-act="multi" data-k="features.${list}" data-v="${esc(v)}" aria-label="Remove ${esc(v)}">×</button></span>`).join('')}<input class="ms-in" data-ms="${list}" placeholder="${ph}" autocomplete="off" maxlength="80" role="combobox" aria-expanded="false"></div><div class="ms-menu" id="msm-${list}" role="listbox" hidden></div></div>`;
 const years=()=>{const y0=new Date().getFullYear(),a=[];for(let y=y0-1;y<=y0+12;y++)a.push(y);if(isNum(F.handoverY)&&!a.includes(F.handoverY))a.push(F.handoverY);return a.sort((x,y)=>x-y)};
 
-const devLogoF=n=>F&&F._dl&&Object.prototype.hasOwnProperty.call(F._dl,n)?F._dl[n]:devLogoOf(n);
+const hasOwn=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
+const devLogoF=n=>F&&hasOwn(F._dl,n)?F._dl[n]:devLogoOf(n);
+const devConF=n=>F&&hasOwn(F._dc,n)?F._dc[n]:devContracted(n);
+const conHTML=()=>{const n=F.developer,c=devConF(n);
+ if(c!==null&&!F._dcOpen)return `<div class="lgrow"><span class="lbl s">Contracted with developer</span><b>${c?'Yes':'No'}</b><button type="button" class="add" data-act="dcchg">Change</button></div>`;
+ return `<div class="lgrow"><span class="lbl s">Contracted with developer?</span><div class="chips sm">${chip('yn','','yes','Yes',c===true)}${chip('yn','','no','No',c===false)}</div></div><p class="note" style="margin-top:4px">Saved for the developer, so it isn't asked again for its other projects.</p>`};
 const logoPick=(kind,f)=>`<div class="lg">${f?`<span class="lgt"><img src="${blobUrl(f)}" alt=""></span>`:''}${S.assets?`<label class="btn sm up"><input type="file" accept="image/*" data-up="${kind}">${f?'Change':'Upload logo'}</label>`:''}${f?`<button type="button" class="x" data-act="lgdel" data-v="${kind}">Remove</button>`:''}</div>`;
 const wvL=()=>(F.waiver.on&&!isNum(F.waiver.pct)?'':pct(isNum(F.waiver.pct)?F.waiver.pct:2)+' ')+'ADGM Fee Waiver';
 /* More payment plans (not offers): UAE Nationals, Cash or a name, each with its down payment and plan. */
@@ -753,8 +783,19 @@ ${pl.kind==='custom'?`<input class="in" style="max-width:300px;margin-top:8px" d
 <div class="two">${fld('Down payment',`<div class="w200">${affix(nIn(`morePlans.${i}.dpPct`,pl.dpPct),'%')}</div>`)}${fld('Payment plan',`<div class="pp">${nIn(`morePlans.${i}.pa`,pl.pa,'',` id="mpa-${i}" aria-label="Payment plan, first part"`)}<span class="sl2">/</span>${nIn(`morePlans.${i}.pb`,pl.pb,'',` id="mpb-${i}" aria-label="Payment plan, second part"`)}</div>`)}</div></div>`).join('')
  +`<button type="button" class="add" data-act="mpadd" style="margin-top:8px">+ Add payment plan</button><div class="err" id="mp-err" hidden></div>`;
 const hooksHTML=()=>`<div class="hooks">${F.hooks.map((h,i)=>`<div class="hook"><textarea class="in" data-k="hooks.${i}" rows="2" maxlength="600" placeholder="Write a hook" aria-label="Hook ${i+1}">${esc(h)}</textarea><button type="button" class="x" data-act="hdel" data-v="${i}">Remove</button></div>`).join('')}</div><button type="button" class="add" data-act="hadd" style="margin-top:8px">+ Add hook</button>`;
+// A developer or area the app doesn't know: Orwah says which one it is (remembered for next time) or adds it as new.
+const iqHTML=(q,i)=>{const dev=q.k==='dev',list=dev?allList('developers'):areasL(q.e),cmp=(a,b)=>a.localeCompare(b);
+ const opts=[...q.hits,...list.filter(x=>!q.hits.includes(x)).sort(cmp)];
+ return `<div class="iq"><p><b style="display:inline">${dev?'Developer':'Area'} “${esc(q.raw)}”</b> isn't in the list. Is it the same as one of these?</p><div class="lp"><select class="in" data-iq="${i}" aria-label="Same as"><option value="">Same as…</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select><button type="button" class="btn" data-act="iqnew" data-v="${i}">Add as new</button></div></div>`};
 const impHTML=()=>{const im=F._imp;if(!im)return'';
- return `<div class="card imp"><b>Imported from “${esc(im.file)}”</b><p class="note">Check the details, then press Save. Nothing is saved until you do.</p>${im.bad.length?`<p class="note" style="margin-top:10px"><b style="display:inline">Not imported:</b></p><ul>${im.bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`};
+ return `<div class="card imp"><b>Imported from “${esc(im.file)}”</b><p class="note">Check the details, then press Save. Nothing is saved until you do.</p>${(im.ask||[]).map(iqHTML).join('')}${im.bad.length?`<p class="note" style="margin-top:10px"><b style="display:inline">Not imported:</b></p><ul>${im.bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`};
+function iqPick(i,val){const im=F&&F._imp,q=im&&im.ask&&im.ask[i];if(!q||!val)return;
+ if(q.k==='dev')F.developer=val;else if(F.emirate===q.e){F.area=val;F.subArea=''}
+ addAlias({k:q.k,...(q.k==='area'?{e:q.e}:{}),from:nameKey(q.raw,kWords(q.k)),to:val,name:q.raw});
+ im.ask.splice(i,1);renderForm()}
+function iqNew(i){const im=F&&F._imp,q=im&&im.ask&&im.ask[i];if(!q)return;
+ if(q.k==='dev'){F.developer=q.raw;saveList('developers',q.raw)}else{saveList('places',{e:q.e,a:q.raw});if(F.emirate===q.e){F.area=q.raw;F.subArea=''}}
+ im.ask.splice(i,1);renderForm()}
 function formHTML(){
  const ed=!!F._id,c=F.files.catalog;
  const unitCards=F.units.map((u,i)=>`<div class="uc"><div class="uc-h"><b>${esc(u.type)}</b><button type="button" class="x" data-act="udel" data-v="${i}">Remove</button></div>${NO_ROOMS.has(u.type)?'':`<div class="lbl s">Bedrooms</div><div class="chips rooms">${ROOMS.map(n=>chip('multi',`units.${i}.rooms`,n,n,u.rooms.includes(n),' data-n="1"')).join('')}</div>`}</div>`).join('');
@@ -796,8 +837,7 @@ ${offerBox('occasion','Occasion offer',`${fld('Occasion',`<div class="chips sm">
  const imgs=`${F.files.images.length?`<div class="imgs" style="margin-bottom:10px">${F.files.images.map((f,i)=>`<div><img src="${blobUrl(f)}" alt="${esc(f.name||'')}"><button type="button" class="x" data-act="fdel" data-v="${i}" aria-label="Remove image">Remove</button></div>`).join('')}</div>`:''}${S.assets?`<label class="btn up"><input type="file" accept="image/*" multiple data-up="images">+ Add images</label>`:F.files.images.length?'':'<p class="note">Only editors can upload files.</p>'}`;
  const links=`${fld("Developer's official link",`<input class="in" type="url" data-k="links.official" value="${esc(F.links.official||'')}" placeholder="https://" autocomplete="off">`)}
 ${fld('Images / data link',`<input class="in" type="url" data-k="links.media" value="${esc(F.links.media||'')}" placeholder="https://" autocomplete="off">`)}
-${fld('Project catalog (PDF)',catalog)}${fld('Images',imgs)}${upNote}
-${fld('Contracted with developer?',`<div class="chips">${chip('yn','','yes','Yes',F.contracted===true)}${chip('yn','','no','No',F.contracted===false)}</div>`)}`;
+${fld('Project catalog (PDF)',catalog)}${fld('Images',imgs)}${upNote}`;
  return `<div class="bar">${backBtn('#','cancel')}<span class="sp"></span><button type="button" class="btn pri" data-act="save" data-l="Save">Save</button></div>
 <div class="ph"><h1>${ed?'Edit project':'Add project'}</h1></div>
 ${impHTML()}
@@ -805,7 +845,7 @@ ${impHTML()}
 <section class="card fs"><h2>Basics</h2>
 ${fld('Project name',`<input class="in" id="f-name" data-k="name" value="${esc(F.name)}" maxlength="120" placeholder="Project name"><div class="err" id="name-err" hidden>Enter the project name first.</div>`,true)}
 ${fld('Project logo',logoPick('logo',F.files.logo))}
-${fld('Developer',listPick('developer','developers','New developer')+(F.developer?`<div class="lgrow"><span class="lbl s">Developer logo</span>${logoPick('devlogo',devLogoF(F.developer))}</div>`:''))}
+${fld('Developer',listPick('developer','developers','New developer')+(F.developer?`<div class="lgrow"><span class="lbl s">Developer logo</span>${logoPick('devlogo',devLogoF(F.developer))}</div>${conHTML()}`:''))}
 ${fld('Project type',listPick('type','types','New type'))}
 ${fld('Brand',listPick('brand','brands','New brand'))}
 ${fld('Available unit types',unitsCore)}
@@ -838,7 +878,7 @@ function renderForm(){
 }
 function initForm(id){
  const base=id?S.projects.get(id):Object.assign(blank(),{emirate:'Abu Dhabi'});
- const f=Object.assign(JSON.parse(JSON.stringify(base)),{_id:id||null,_open:{},_adding:null,_ms:null,_msq:'',_pa:null,_pb:null,_pbT:false,_hoX:false,_dl:{},_hash:id?'edit-'+id:'add'});
+ const f=Object.assign(JSON.parse(JSON.stringify(base)),{_id:id||null,_open:{},_adding:null,_ms:null,_msq:'',_pa:null,_pb:null,_pbT:false,_hoX:false,_dl:{},_dc:{},_dcOpen:false,_hash:id?'edit-'+id:'add'});
  const m=String(f.plan||'').match(/^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/);
  if(m){f._pa=+m[1];f._pb=+m[2];f._pbT=true}
  f.morePlans=f.morePlans.map(pl=>{const x=String(pl.plan||'').match(/^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/);
@@ -893,11 +933,12 @@ fm.addEventListener('input',e=>{
 fm.addEventListener('change',e=>{
  const el=e.target;if(!F)return;
  if(el.dataset.up){upload(el);return}
+ if(el.dataset.iq!=null){iqPick(+el.dataset.iq,el.value);return}
  if(el.hasAttribute('data-addunit')){if(el.value&&!F.units.some(u=>u.type===el.value))F.units.push({type:el.value,rooms:[],size:null,price:null});renderForm();return}
  const k=el.dataset.k;if(!k)return;
  if(el.type==='checkbox'){setPath(F,k,el.checked);if(k==='waiver.on'&&el.checked&&!isNum(F.waiver.pct))F.waiver.pct=2;renderForm();return}
  if(k==='handoverDate'){F.handoverDate=el.value;const m=el.value.match(/^(\d{4})-(\d{2})/);if(m){F.handoverY=+m[1];F.handoverQ=Math.ceil(+m[2]/3)}renderForm();return}
- if(el.tagName==='SELECT'){setPath(F,k,el.dataset.t==='n'?parseNum(el.value):el.value);
+ if(el.tagName==='SELECT'){setPath(F,k,el.dataset.t==='n'?parseNum(el.value):el.value);if(k==='developer')F._dcOpen=false;
   if(k==='emirate'){F.area='';F.subArea='';renderForm()}else if(k==='area'){F.subArea='';renderForm()}else if(k==='developer')renderForm()}
 });
 fm.addEventListener('focusin',e=>{const el=e.target;if(F&&el.dataset&&el.dataset.ms&&!S.rendering)openMs(el.dataset.ms)});
@@ -932,6 +973,7 @@ fm.addEventListener('click',e=>{
   case'addnew':F._adding=F._adding===raw?null:raw;F._ms=null;break;
   case'addx':F._adding=null;break;
   case'addok':addOk(raw);return;
+  case'iqnew':iqNew(+raw);return;
   case'udel':F.units.splice(+raw,1);break;
   case'hoexact':F._hoX=true;break;
   case'hoclear':F._hoX=false;F.handoverDate='';break;
@@ -942,7 +984,8 @@ fm.addEventListener('click',e=>{
   case'hdel':F.hooks.splice(+raw,1);break;
   case'pdel':F.plans.splice(+raw,1);break;
   case'pg':{const pg=F.offers.payGet;if(raw==='__custom')pg._c=true;else{const[x,y]=raw.split('/').map(Number);pg.pay=x;pg.get=y;pg._c=false}break}
-  case'yn':{const val=raw==='yes';F.contracted=F.contracted===val?null:val;break}
+  case'yn':{const n=F.developer;if(!n)break;const val=raw==='yes',cur=devConF(n);F._dc[n]=cur===val?null:val;break}
+  case'dcchg':F._dcOpen=true;break;
   case'lgdel':if(raw==='logo')F.files.logo=null;else if(F.developer)F._dl[F.developer]=null;break;
   case'fdel':if(raw==='catalog')F.files.catalog=null;else F.files.images.splice(+raw,1);break;
   case'copyf':{const ta=$('#ftext');copyText(ta.value,ta);return}
@@ -957,10 +1000,11 @@ function addOk(key){
  const inp=$('#adder'),v=(inp&&inp.value||'').trim().replace(/\s+/g,' ').slice(0,80);
  if(!v){inp&&inp.focus();return}
  const find=arr=>arr.find(x=>x.toLowerCase()===v.toLowerCase());
+ const same=(ex,kind)=>{if(ex&&ex.toLowerCase()!==v.toLowerCase())toast(`${kind} is already in the list as “${ex}”`);return ex};
  if(key==='emirate'){const ex=find(emiratesL());if(!ex)saveList('places',{e:v});F.emirate=ex||v;F.area='';F.subArea=''}
- else if(key==='area'){const ex=find(areasL(F.emirate));if(!ex)saveList('places',{e:F.emirate,a:v});F.area=ex||v;F.subArea=''}
+ else if(key==='area'){const ex=same(matchName(v,areasL(F.emirate),'area',F.emirate).v,'This area');if(!ex)saveList('places',{e:F.emirate,a:v});F.area=ex||v;F.subArea=''}
  else if(key==='sub'){const ex=find(subsL(F.emirate,F.area));if(!ex)saveList('places',{e:F.emirate,a:F.area,s:v});F.subArea=ex||v}
- else{const ex=find(allList(key)),val=ex||v;if(!ex)saveList(key,v);
+ else{const ex=key==='developers'?same(matchName(v,allList(key),'dev').v,'This developer'):find(allList(key)),val=ex||v;if(!ex)saveList(key,v);
   if(key==='developers')F.developer=val;else if(key==='types')F.type=val;else if(key==='brands')F.brand=val;
   else if(key==='unitTypes'){if(!F.units.some(u=>u.type===val))F.units.push({type:val,rooms:[],size:null,price:null})}}
  F._adding=null;renderForm();
@@ -970,6 +1014,11 @@ function saveList(name,v){
  if(!S.db)return;
  listQ=listQ.then(()=>S.db.doc('lists/'+name).set({items:S.saved[name]})).catch(()=>toast("Couldn't save the new option for next time"));
 }
+/** Replaces a whole list (used to remove or move names). */
+function putList(name,items){S.saved[name]=items;if(!S.db)return listQ;return listQ=listQ.then(()=>S.db.doc('lists/'+name).set({items})).catch(()=>toast("Couldn't save the change"))}
+function addAlias(a){if(!a.from)return;const cur=(S.saved.aliases||[]).filter(x=>!(x.k===a.k&&x.from===a.from&&(a.k!=='area'||x.e===a.e)));cur.push(a);putList('aliases',cur)}
+/** Saves a developer's logo or contracted answer, keeping what the developer already has. */
+async function setDev(n,patch){const cur=devOf(n),id=cur?cur.id:devId(n);await S.db.doc('developers/'+id).set({...(cur?cur.data:{}),name:cur?cur.name:n,...patch})}
 async function upload(el){
  const kind=el.dataset.up,files=[...el.files],target=F;el.value='';
  if(!S.assets||!files.length||!target)return;
@@ -982,12 +1031,12 @@ async function upload(el){
   finally{S.up--;if(F===target)renderForm()}
  }
 }
-const snap=f=>JSON.stringify(clean(f))+'|'+f._pa+'/'+f._pb+'|'+JSON.stringify(f._dl||{});
+const snap=f=>JSON.stringify(clean(f))+'|'+f._pa+'/'+f._pb+'|'+JSON.stringify(f._dl||{})+'|'+JSON.stringify(f._dc||{});
 const dirty=()=>!!F&&F._base!==snap(F);
 const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>k.startsWith('_')?undefined:v));
 const normUrl=u=>{u=String(u||'').trim();if(!u)return'';if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(u))u='https://'+u;return u.slice(0,500)};
 const errText=e=>{const c=e&&e.code;return c==='invalid_argument'?"You don't have permission to save, or the data isn't valid.":c==='quota_exceeded'?'The database is full.':c==='revoked'||c==='not_granted'?'Lost the connection to the database. Reopen the page.':"Couldn't save; please try again."};
-async function save(target){
+async function save(target,viaNav){
  const msg=$('#save-msg'),btns=[...document.querySelectorAll('#v-form [data-act="save"]')];msg.textContent='';
  const fail=t=>{msg.textContent=t;toast(t)};
  if(!S.db){fail('The database is not available.');return}
@@ -1014,9 +1063,10 @@ async function save(target){
  d.links.official=normUrl(d.links.official);d.links.media=normUrl(d.links.media);
  const now=new Date().toISOString();d.createdAt=F.createdAt||now;d.updatedAt=now;
  for(const b of btns){b.disabled=true;b.textContent='Saving…'}
- const dls=Object.entries(F._dl||{});
- try{for(const[n,l]of dls){await S.db.doc('developers/'+devId(n)).set({name:n,logo:l||null});S.devLogos.set(devKey(n),l||null)}
-  await S.db.doc('projects/'+id).set(d);F=null;toast('Project saved');location.hash=target!=null?target:'p-'+id}
+ delete d.contracted;
+ const devN=[...new Set([...Object.keys(F._dl||{}),...Object.keys(F._dc||{})])];
+ try{for(const n of devN){const patch={};if(hasOwn(F._dl,n))patch.logo=F._dl[n]||null;if(hasOwn(F._dc,n))patch.contracted=F._dc[n];await setDev(n,patch)}
+  await S.db.doc('projects/'+id).set(d);const from=F._from;toast('Project saved');exitForm(target!=null?target:'p-'+id,target!=null&&viaNav?null:from)}
  catch(e){for(const b of btns){b.disabled=false;b.textContent=b.dataset.l}fail(errText(e))}
 }
 function ask(o){
@@ -1028,17 +1078,21 @@ function ask(o){
  n.onclick=close;y.onclick=()=>{close();o.onYes()};a.onclick=()=>{close();o.onAlt&&o.onAlt()};
  m.hidden=false;n.focus();
 }
-function go(target){if(location.hash.slice(1)===target)route();else location.hash=target}
-function askLeave(target){
+/** Leaves the form so that Back doesn't open it again: back to the page it came from, or that page replaces the form. */
+function exitForm(dest,from){F=null;
+ if(from!=null&&from===dest&&history.length>1){history.back();return}
+ if(location.hash.slice(1)===dest)route();else location.replace('#'+dest)}
+// viaNav: Back or a link was pressed, so the browser has already left the form's place in the history.
+function askLeave(target,viaNav){
  ask({title:'Save your changes?',text:'You changed this project and haven\'t saved it yet.',yes:'Save',no:'Keep editing',alt:"Don't save",
-  onYes:()=>save(target),onAlt:()=>{F=null;go(target)}});
+  onYes:()=>save(target,viaNav),onAlt:()=>exitForm(target,viaNav?null:F._from)});
 }
-function leave(){const id=F&&F._id,target=id?'p-'+id:'';if(dirty())askLeave(target);else{F=null;go(target)}}
+function leave(){const id=F&&F._id,target=id?'p-'+id:'';if(dirty())askLeave(target,false);else exitForm(target,F._from)}
 function askDel(){
  const id=F._id,old=S.projects.get(id);
  ask({title:'Delete this project?',text:`“${F.name||'This project'}” will be removed from the list.`,yes:'Delete',yesCls:'del',
   onYes:async()=>{
-   try{await S.db.doc('projects/'+id).delete();F=null;location.hash='';
+   try{await S.db.doc('projects/'+id).delete();F=null;location.replace('#');
     toast('Project deleted',async()=>{try{await S.db.doc('projects/'+id).set(clean(old));toast('Project restored')}catch(e){toast(errText(e))}})}
    catch(e){toast(errText(e))}}});
 }
@@ -1091,13 +1145,13 @@ function importCsv(text,fileName){
  for(const r of rows){const k=lc(r[0]).replace(/[:]+$/,'');if(!k||k==='field')continue;const v=r.slice(1).join(',').trim();V.set(k,v)}
  const known=['project name','developer','emirate','starting price','payment plan'].filter(k=>V.has(k)).length;
  if(known<2)return null;
- const f=initForm(null),bad=[];
+ const f=initForm(null),bad=[],askQ=[];
  const get=k=>V.get(k)||'';
  const no=(field,v,why)=>bad.push(`${field}: ${v}${why?' ('+why+')':''}`);
  const two=(field,v)=>{if(v.includes('|')){no(field,v,'two values');return true}return false};
  // names and lists: an existing spelling wins, a new one is kept as written
  const nm=get('project name');if(nm&&!two('Project name',nm))f.name=nm.slice(0,120);
- const dv=get('developer');if(dv&&!two('Developer',dv))f.developer=pickFrom(dv,allList('developers'))||dv.slice(0,80);
+ const dv=get('developer');if(dv&&!two('Developer',dv)){const r=matchName(dv,allList('developers'),'dev');if(r.v)f.developer=r.v;else askQ.push({k:'dev',raw:dv.slice(0,80),hits:r.hits})}
  const br=get('brand');if(br&&!two('Brand',br))f.brand=pickFrom(br,allList('brands'))||br.slice(0,80);
  const ty=get('project type');if(ty&&!two('Project type',ty)){const x=pickFrom(ty,allList('types'),TYPE_SYN);if(x)f.type=x;else no('Project type',ty,'not Tower or Community')}
  // units: one per type (the same type twice is joined: bedrooms together, the smallest size and the lowest price)
@@ -1110,7 +1164,7 @@ function importCsv(text,fileName){
   const sv=get(`unit ${i} size`);if(sv&&!two(`Unit ${i} size`,sv)){const n=imSize(sv);if(n)u.size=isNum(u.size)?Math.min(u.size,n):n;else no(`Unit ${i} size`,sv,'not a size')}
   const pv=get(`unit ${i} price`);if(pv&&!two(`Unit ${i} price`,pv)){const n=imMoney(pv);if(n)u.price=isNum(u.price)?Math.min(u.price,n):n;else no(`Unit ${i} price`,pv,'not a price')}}
  const em=get('emirate');if(em&&!two('Emirate',em)){const x=pickFrom(em,emiratesL());if(x)f.emirate=x;else no('Emirate',em,'not an emirate')}
- const ar=get('area');if(ar&&!two('Area',ar)){if(f.emirate)f.area=pickFrom(ar,areasL(f.emirate))||ar.slice(0,80);else no('Area',ar,'no emirate')}
+ const ar=get('area');if(ar&&!two('Area',ar)){if(f.emirate){const r=matchName(ar,areasL(f.emirate),'area',f.emirate);if(r.v)f.area=r.v;else askQ.push({k:'area',e:f.emirate,raw:ar.slice(0,80),hits:r.hits})}else no('Area',ar,'no emirate')}
  const sp=get('starting price');if(sp&&!two('Starting price',sp)){const n=imMoney(sp);if(n)f.price=n;else no('Starting price',sp,'not a price')}
  const dp=get('down payment');if(dp&&!two('Down payment',dp)){const n=imPct(dp);if(n!=null)f.dpPct=n;else no('Down payment',dp,'not a percentage')}
  const pp=get('payment plan');if(pp&&!two('Payment plan',pp)){const x=imPlan(pp);if(x){f._pa=x[0];f._pb=x[1];f._pbT=true}else no('Payment plan',pp,'not like 40/60')}
@@ -1129,7 +1183,7 @@ function importCsv(text,fileName){
   for(const v of splitList(get(field))){const x=pickFrom(v,list)||v;if(!have.has(lc(x))){have.add(lc(x));f.features[key].push(x)}}}
  const wv=get('adgm fee waiver')||[...V].find(([k])=>/adgm/.test(k))?.[1]||'';
  if(wv&&!two('ADGM fee waiver',wv)){const n=imPct(wv);if(n!=null){f.waiver.on=true;f.waiver.pct=n}else no('ADGM fee waiver',wv,'not a percentage')}
- f._imp={file:String(fileName||'CSV').slice(0,120),bad};
+ f._imp={file:String(fileName||'CSV').slice(0,120),bad,ask:askQ};
  for(const k of['selling','nearby','amenities','keywords'])if(f.features[k].length)f._open.features=true;
  if(f.units.some(u=>isNum(u.size)||isNum(u.price)))f._open.units=true;
  return f}
@@ -1143,6 +1197,67 @@ $('#imp').addEventListener('change',async e=>{
  F=f;view='form';if(location.hash==='#add')route();else location.hash='add';
 });
 
+/* ---------- developers & areas: logo, contracted, other names, merge (Admin) ---------- */
+const MOPEN=new Set();
+function renderManage(){
+ const el=$('#v-manage'),back=`<div class="bar">${backBtn('#')}</div>`;
+ if(S.can===false){el.innerHTML=back+'<div class="card"><p class="empty">You have view-only access, so you can\'t change developers or areas.</p></div>';return}
+ if(!S.got){el.innerHTML=back+`<div class="card"><p class="empty">${S.noDb?"Can't reach the database.":'Loading…'}</p></div>`;return}
+ const projs=[...S.projects.values()],al=S.saved.aliases||[],cmp=(a,b)=>a.localeCompare(b),cnt=n=>`${n} ${n===1?'project':'projects'}`;
+ const tags=(k,e,to)=>{const xs=al.map((a,i)=>[a,i]).filter(([a])=>a.k===k&&a.to===to&&(k!=='area'||a.e===e));
+  return xs.length?`<div class="mtags">${xs.map(([a,i])=>`<span class="ms-tag">${esc(a.name||a.from)}<button type="button" data-act="maldel" data-v="${i}" aria-label="Remove ${esc(a.name||a.from)}">×</button></span>`).join('')}</div>`:'<p class="note" style="margin:0">None yet. A name is added here when you match it on import or merge it.</p>'};
+ const mergeSel=(k,e,n,others)=>`<div class="lp"><select class="in" data-merge="${k}" data-e="${esc(e||'')}" data-n="${esc(n)}" aria-label="Merge ${esc(n)} into"><option value="">Select</option>${others.filter(x=>x!==n).map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>`;
+ const row=(key,sum,body)=>`<details class="sec card" data-m="${esc(key)}"${MOPEN.has(key)?' open':''}><summary>${sum}${chev}</summary><div class="sb">${body}</div></details>`;
+ const devs=[...new Set([...allList('developers'),...[...S.devs.values()].map(d=>d.name).filter(n=>n&&!merged('dev',null,n))])].sort(cmp);
+ const devH=devs.map(n=>{const d=devOf(n),lg=d&&d.logo,c=d?d.contracted:null,np=projs.filter(p=>devKey(p.developer)===devKey(n)).length;
+  return row('d|'+n,`${lg?`<span class="lgt sm"><img src="${blobUrl(lg)}" alt=""></span>`:'<span class="nolg">No logo</span>'}<b>${esc(n)}</b><span class="hint">${[cnt(np),c===true?'Contracted':c===false?'Not contracted':''].filter(Boolean).join(' · ')}</span>`,
+   `${fld('Logo',`<div class="lg">${lg?`<span class="lgt"><img src="${blobUrl(lg)}" alt=""></span>`:''}<label class="btn sm up"><input type="file" accept="image/*" data-mup="${esc(n)}">${lg?'Change':'Upload logo'}</label>${lg?`<button type="button" class="x" data-act="mlgdel" data-n="${esc(n)}">Remove</button>`:''}</div>`)}
+${fld('Contracted with developer?',`<div class="chips sm">${['yes','no'].map(v=>`<button type="button" class="chip${c===(v==='yes')?' on':''}" data-act="mcon" data-n="${esc(n)}" data-v="${v}" aria-pressed="${c===(v==='yes')}">${v==='yes'?'Yes':'No'}</button>`).join('')}</div>`)}
+${fld('Other names',tags('dev','',n))}
+${fld('Merge into another developer',mergeSel('dev','',n,devs)+'<p class="note">Its projects move to the developer you pick, and this name is kept as another name for it.</p>')}`)}).join('');
+ const ems=emiratesL().filter(e=>areasL(e).length).sort(cmp);
+ const areaH=ems.map(e=>{const as=areasL(e).sort(cmp);
+  return `<h3 class="mh">${esc(e)}</h3><div class="mgrid">${as.map(a=>{const np=projs.filter(p=>p.emirate===e&&p.area===a).length;
+   return row('a|'+e+'|'+a,`<b>${esc(a)}</b><span class="hint">${cnt(np)}</span>`,`${fld('Other names',tags('area',e,a))}
+${fld('Merge into another area',mergeSel('area',e,a,as)+'<p class="note">Its projects move to the area you pick, and this name is kept as another name for it.</p>')}`)}).join('')}</div>`}).join('');
+ el.innerHTML=`${back}<div class="ph"><h1>Developers &amp; areas</h1></div>
+<p class="lead" style="margin:-6px 0 14px">Change a developer's logo or contract, and merge names written two ways.</p>
+<h2 class="mh" style="margin-top:0">Developers</h2><div class="mgrid">${devH||'<p class="note">No developers yet.</p>'}</div>
+<h2 class="mh">Areas</h2>${areaH||'<p class="note">No areas yet.</p>'}`;
+}
+async function mergeDev(a,b){
+ const ka=devKey(a);
+ for(const[id,p]of S.projects)if(devKey(p.developer)===ka){const d=clean(p);d.developer=b;delete d.contracted;await S.db.doc('projects/'+id).set(d)}
+ const A=devOf(a),B=devOf(b);
+ if(A&&A!==B){const patch={};if(!(B&&B.logo)&&A.logo)patch.logo=A.logo;if((!B||B.contracted===null)&&A.contracted!==null)patch.contracted=A.contracted;
+  if(Object.keys(patch).length||!B)await setDev(b,patch);await S.db.doc('developers/'+A.id).delete()}
+ const from=nameKey(a,DEV_WORDS);
+ await putList('aliases',[...(S.saved.aliases||[]).filter(x=>!(x.k==='dev'&&x.from===from)).map(x=>x.k==='dev'&&x.to===a?{...x,to:b}:x),{k:'dev',from,to:b,name:a}]);
+ if((S.saved.developers||[]).includes(a))await putList('developers',S.saved.developers.filter(x=>x!==a));
+}
+async function mergeArea(e,a,b){
+ for(const[id,p]of S.projects)if(p.emirate===e&&p.area===a){const d=clean(p);d.area=b;delete d.contracted;await S.db.doc('projects/'+id).set(d)}
+ const seen=new Set(),pl=[];for(const o of S.saved.places||[]){const x=o.e===e&&o.a===a?{...o,a:b}:o,k=JSON.stringify(x);if(!seen.has(k)){seen.add(k);pl.push(x)}}
+ if(S.saved.places)await putList('places',pl);
+ const from=nameKey(a,AREA_WORDS);
+ await putList('aliases',[...(S.saved.aliases||[]).filter(x=>!(x.k==='area'&&x.e===e&&x.from===from)).map(x=>x.k==='area'&&x.e===e&&x.to===a?{...x,to:b}:x),{k:'area',e,from,to:b,name:a}]);
+}
+let mBusy=false;
+const mRun=async(fn,ok)=>{if(mBusy||!S.db)return;mBusy=true;try{await fn();if(ok)toast(ok)}catch(e){toast(errText(e))}finally{mBusy=false;renderManage()}};
+$('#v-manage').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.m){d.open?MOPEN.add(d.dataset.m):MOPEN.delete(d.dataset.m)}},true);
+$('#v-manage').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const n=b.dataset.n;
+ if(b.dataset.act==='mcon'){const val=b.dataset.v==='yes';mRun(()=>setDev(n,{contracted:devContracted(n)===val?null:val}),'Saved')}
+ if(b.dataset.act==='mlgdel')mRun(()=>setDev(n,{logo:null}),'Logo removed');
+ if(b.dataset.act==='maldel'){const i=+b.dataset.v;mRun(()=>putList('aliases',(S.saved.aliases||[]).filter((x,j)=>j!==i)),'Name removed')}});
+$('#v-manage').addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.mup){const n=el.dataset.mup,f=el.files&&el.files[0];el.value='';if(!f||!S.assets)return;
+  if(!/^image\//.test(f.type)){toast('Choose an image file');return}
+  mRun(async()=>{const r=await S.assets.upload(f,'logos');await setDev(n,{logo:{id:r.id,name:f.name.slice(0,120),size:f.size,type:f.type}})},'Logo saved');return}
+ if(el.dataset.merge){const k=el.dataset.merge,e2=el.dataset.e,a=el.dataset.n,b=el.value;el.value='';if(!b)return;
+  const n=[...S.projects.values()].filter(p=>k==='dev'?devKey(p.developer)===devKey(a):p.emirate===e2&&p.area===a).length;
+  ask({title:`Merge “${a}” into “${b}”?`,text:`${n?`${n} ${n===1?'project moves':'projects move'} to “${b}”. `:''}“${a}” is kept as another name for “${b}”, so it's matched next time.`,yes:'Merge',
+   onYes:()=>mRun(()=>k==='dev'?mergeDev(a,b):mergeArea(e2,a,b),'Merged into '+b)})}});
+
 /* ---------- toast ---------- */
 let tt;
 function toast(msg,undo){
@@ -1152,17 +1267,21 @@ function toast(msg,undo){
 }
 
 /* ---------- routing ---------- */
-function show(v){view=v;for(const n of['home','proj','form','auth'])$('#v-'+n).hidden=n!==v}
+let lastH=null;
+function show(v){view=v;for(const n of['home','proj','form','manage','auth'])$('#v-'+n).hidden=n!==v}
 function route(){
  if(S.auth){show('auth');return}
  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
- if(view==='form'&&F&&h!==F._hash&&dirty()){history.replaceState(null,'','#'+F._hash);askLeave(h);return}
+ if(view==='form'&&F&&h!==F._hash&&dirty()){history.replaceState(null,'','#'+F._hash);askLeave(h,true);return}
+ const prev=lastH;lastH=h;
  let m=null;
  if(h==='add'||(m=h.match(/^edit-(.+)$/))){
   const id=m?m[1]:null;
   if(!F||F._id!==id)F=id?(S.projects.has(id)?initForm(id):null):initForm(null);
+  if(F&&F._from===undefined)F._from=prev;
   show('form');renderForm();
  }else if((m=h.match(/^p-(.+)$/))){S.cur=m[1];show('proj');renderProj(S.cur)}
+ else if(h==='manage'){show('manage');renderManage()}
  else{show('home');renderHome()}
  window.scrollTo(0,0);
 }
@@ -1171,6 +1290,7 @@ function refresh(){
  if(view==='home')renderHome();
  else if(view==='proj')renderProj(S.cur);
  else if(view==='form'&&(!F||S.can===false))route();
+ else if(view==='manage')renderManage();
 }
 window.addEventListener('hashchange',route);
 $('#q').addEventListener('input',e=>{FL.q=e.target.value;renderHome()});
@@ -1266,11 +1386,12 @@ async function startData(){
    refresh();
   },e=>{clearTimeout(slowT);S.got=true;if(!S.projects.size)S.err="Couldn't load the projects. Check your connection and reopen the page.";refresh()});
   db.collection('developers').onSnapshot(snap=>{
-   S.devLogos=new Map(snap.docs.map(d=>{const x=d.data()||{};return[devKey(x.name),isObj(x.logo)&&x.logo.id?x.logo:null]}));
+   S.devs=new Map(snap.docs.map(d=>{const x=d.data()||{};return[devKey(x.name),{id:d.id,name:String(x.name||''),logo:isObj(x.logo)&&x.logo.id?x.logo:null,contracted:x.contracted===true||x.contracted===false?x.contracted:null,data:x}]}).filter(([k])=>k));
    if(view!=='form')refresh();
   },()=>{});
   db.collection('lists').onSnapshot(snap=>{
-   for(const d of snap.docs){const it=(d.data()||{}).items;if(Array.isArray(it))S.saved[d.id]=d.id==='places'?it.filter(isObj):it.filter(v=>typeof v==='string')}
+   for(const d of snap.docs){const it=(d.data()||{}).items;if(Array.isArray(it))S.saved[d.id]=d.id==='places'||d.id==='aliases'?it.filter(isObj):it.filter(v=>typeof v==='string')}
+   if(view==='manage')renderManage();
   },()=>{});
   db.fromCache();
   // Fresh data when the page comes back into view, and every minute while it is open.
