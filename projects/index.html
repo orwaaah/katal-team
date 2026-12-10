@@ -125,9 +125,6 @@ table.home td{white-space:nowrap}.mmeta{display:none}
 .mini{font-size:14px}.mini th{padding:10px 12px}.mini td{padding:10px 12px}
 .kv{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:10px 16px;margin:14px 0 0}
 .kv dt{color:var(--mute);font-size:14px}.kv dd{margin:0;overflow-wrap:anywhere}
-.offers{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.offers li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px}
-.offers li span{color:var(--mute);font-size:13.5px}.offers li.old{opacity:.6}
 .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .imgs a,.imgs div{position:relative;display:block}
 .imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;background:var(--soft)}
@@ -210,7 +207,14 @@ table.home td{white-space:nowrap}.mmeta{display:none}
 #toast button{background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;cursor:pointer;min-height:32px}
 .ov{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:30;padding:16px}
 .dlg{max-width:420px;width:100%;padding:22px}.dlg h3{margin:0 0 6px;font-size:17px}.dlg p{margin:0 0 18px;color:var(--mute)}
-.dlg .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.dlg .acts .alt{color:var(--bad);margin-inline-end:auto}
+.dlg .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.dlg .acts .alt{color:var(--bad);margin-inline-end:auto}.dlg .acts .alt.plain{color:var(--ink)}
+#m-x:empty{display:none}#m-x{margin:-8px 0 18px}
+.dlg.upd{max-width:580px;max-height:min(88vh,780px);overflow:auto;padding-bottom:0}
+.dlg.upd h4{margin:16px 0 2px;font-size:12.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.urow2{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px;line-height:1.45}
+.urow2 input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--pri)}
+.urow2 b{display:block;font-weight:600}.urow2 .chg{color:var(--ink2);overflow-wrap:anywhere}.urow2 s{color:var(--mute)}.urow2 i{color:var(--mute);font-style:normal}
+.dlg.upd .acts{position:sticky;bottom:0;background:var(--card);padding:14px 0 22px;margin-top:6px;border-top:1px solid var(--line)}
 /* KATAL Team link, sign-in, import notice, viewer uploads, hooks */
 .tb-back{flex:none;height:36px;padding:0 12px;font-size:13.5px}
 .auth{max-width:400px;margin:40px auto 0}.auth form{display:grid;gap:14px}.auth .ck{font-weight:500}
@@ -223,7 +227,7 @@ table.home td{white-space:nowrap}.mmeta{display:none}
 .hook{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft)}
 .hook p{margin:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
 .hook .in{flex:1;min-height:64px;height:auto;padding:8px 10px;resize:vertical;line-height:1.5}
-.mp .two{gap:0 16px}
+.po{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0 16px;margin-top:4px}
 @media(max-width:760px){
  .frame{margin:0;border:0;border-radius:0;min-height:100vh;padding-top:env(safe-area-inset-top)}
  .savebar{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
@@ -307,7 +311,8 @@ table.home td{white-space:nowrap}.mmeta{display:none}
 </main>
 </div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<div id="modal" class="ov" hidden><div class="dlg card" role="dialog" aria-modal="true" aria-labelledby="m-t"><h3 id="m-t"></h3><p id="m-p"></p><div class="acts"><button type="button" class="btn alt" id="m-alt" hidden></button><button type="button" class="btn" id="m-no">Cancel</button><button type="button" class="btn del" id="m-yes">Delete</button></div></div></div>
+<div id="modal" class="ov" hidden><div class="dlg card" role="dialog" aria-modal="true" aria-labelledby="m-t"><h3 id="m-t"></h3><p id="m-p"></p><div id="m-x"></div><div class="acts"><button type="button" class="btn alt" id="m-alt" hidden></button><button type="button" class="btn" id="m-no">Cancel</button><button type="button" class="btn del" id="m-yes">Delete</button></div></div></div>
+<div id="upd" class="ov" hidden><div class="dlg card upd" role="dialog" aria-modal="true" aria-labelledby="u-t"></div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -346,28 +351,48 @@ const DEF={
  keywords:['Luxury','Ultra-luxury','Branded','Sporty','Affordable','Family-friendly','Investment','Resort-style','Wellness','Eco-friendly']
 };
 const PLANS=['50/50','60/40','70/30','80/20','post-handover'];
-const PK=[['cash','Cash'],['nationals','UAE Nationals'],['regular','Regular'],['custom','Custom']];
-const OCC=[['national-day','National Day'],['ramadan','Ramadan'],['custom','Custom']];
 const FEATS=[['selling','Selling points','Select or type'],['nearby','Nearby','Select or type'],['amenities','Amenities','Select or type'],['keywords','Keywords','Select or type']];
 const pos=v=>isNum(v)&&v>0;
 const hasWaiver=p=>!!p.waiver.on&&pos(p.waiver.pct);
 const lab=(arr,v)=>(arr.find(a=>a[0]===v)||[])[1]||'';
 const planLabel=p=>!p?'—':p==='post-handover'?'Post-handover':String(p);
-const kindLabel=pl=>pl.kind==='custom'?(pl.label||'Custom'):(lab(PK,pl.kind)||'Extra');
-const occLabel=o=>o.kind==='custom'?(o.name||'Occasion'):(lab(OCC,o.kind)||'Occasion');
-
-const MPK=[['nationals','UAE Nationals'],['cash','Cash'],['custom','Custom']];
-const mpLabel=pl=>pl.kind==='custom'?(String(pl.label||'').trim()||'Custom'):(lab(MPK,pl.kind)||'Other');
-const mpText=pl=>[isNum(pl.dpPct)?pct(pl.dpPct)+' down payment':'',pl.plan?planLabel(pl.plan):''].filter(Boolean).join(' · ')||'—';
-const blank=()=>({name:'',projectNo:'',permitNo:'',developer:'',type:'',brand:'',units:[],emirate:'',area:'',subArea:'',price:null,dpPct:null,plan:'',morePlans:[],handoverQ:null,handoverY:null,handoverDate:'',availableUnits:null,
- features:{selling:[],nearby:[],amenities:[],keywords:[]},hooks:[],hasOffers:false,plans:[],
- offers:{cash:{on:false,pct:null,end:''},general:{on:false,pct:null,end:''},payGet:{on:false,pay:null,get:null,end:''},occasion:{on:false,kind:'',name:'',pct:null,end:''}},
+/* Payment plan options: who it is for (UAE Nationals, Cash, a unit type, bedrooms or a name), with its own down payment,
+   plan and discount. An empty down payment or plan means the main one; Cash is paid in full. */
+const isCashFor=s=>String(s||'').trim().toLowerCase()==='cash';
+const optFor=o=>String(o.for||'').trim()||'Other';
+const optDp=(o,p)=>isNum(o.dpPct)?pct(o.dpPct):isCashFor(o.for)?'100%':isNum(p.dpPct)?pct(p.dpPct):'—';
+const optPlan=(o,p)=>o.plan?planLabel(o.plan):isCashFor(o.for)?'—':p.plan?planLabel(p.plan):'—';
+const optDisc=o=>pos(o.discount)?pct(o.discount):'—';
+const hasDisc=p=>pos(p.discount)||p.planOpts.some(o=>pos(o.discount));
+/** "25% DP (2% direct discount)" → {t:'25% DP', d:2} */
+const splitDisc=v=>{const s=String(v||'').trim(),m=s.match(/[(\[]?\s*(\d+(?:\.\d+)?)\s*%\s*(?:[a-z]+\s+){0,2}(?:discount|off)\b\s*[)\]]?/i);if(!m)return{t:s,d:null};
+ const t=(s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)).replace(/\(\s*\)/g,'').replace(/\s+/g,' ').replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g,'').trim(),d=+m[1];
+ return{t,d:d>0&&d<=100?d:null}};
+/** Projects saved before plan options: their extra plans, offer plans and offers become plan options and the project discount. */
+function oldPlanOpts(d){
+ const out=[],t=today(),live=x=>!x.end||String(x.end)>=t,arr=v=>Array.isArray(v)?v.filter(isObj):[];let disc=null;
+ const add=(name,dp,plan,dc)=>{const x=splitDisc(name),o={for:x.t,dpPct:isNum(dp)?dp:null,plan:String(plan||''),discount:pos(dc)?dc:x.d};
+  if(isCashFor(o.for)&&((isNum(o.dpPct)&&o.dpPct!==100)||o.plan))o.for='Cash plan';
+  if(isNum(o.dpPct)||o.plan||pos(o.discount))out.push(o)};
+ const KIND={nationals:'UAE Nationals',cash:'Cash',regular:'Regular'};
+ for(const pl of arr(d.morePlans))add(pl.kind==='custom'||!KIND[pl.kind]?pl.label:KIND[pl.kind],pl.dpPct,pl.plan);
+ if(d.hasOffers){
+  for(const pl of arr(d.plans))if(live(pl))add(pl.kind==='custom'||!KIND[pl.kind]?pl.label:KIND[pl.kind],pl.dpPct,pl.plan);
+  const o=isObj(d.offers)?d.offers:{},on=x=>isObj(x)&&x.on&&live(x);
+  if(on(o.payGet)&&pos(o.payGet.pay)&&pos(o.payGet.get))add('Pay '+pct(o.payGet.pay),o.payGet.pay,'',o.payGet.get);
+  if(on(o.cash)&&pos(o.cash.pct))add('Cash',null,'',o.cash.pct);
+  if(on(o.general)&&pos(o.general.pct))disc=o.general.pct;else if(on(o.occasion)&&pos(o.occasion.pct))disc=o.occasion.pct}
+ return{opts:out,disc}}
+const blank=()=>({name:'',projectNo:'',permitNo:'',developer:'',type:'',brand:'',units:[],emirate:'',area:'',subArea:'',price:null,dpPct:null,plan:'',discount:null,planOpts:[],handoverQ:null,handoverY:null,handoverDate:'',availableUnits:null,
+ features:{selling:[],nearby:[],amenities:[],keywords:[]},hooks:[],
  waiver:{on:false,pct:2},links:{official:'',media:''},files:{catalog:null,images:[],logo:null}});
 const merge=(a,b)=>{if(isObj(b))for(const k in b){if(b[k]===undefined||(isObj(a[k])&&!isObj(b[k])))continue;a[k]=isObj(a[k])?merge(a[k],b[k]):b[k]}return a};
 const norm=d=>{const p=merge(blank(),JSON.parse(JSON.stringify(d||{})));
  p.units=Array.isArray(p.units)?p.units.filter(u=>isObj(u)&&u.type).map(u=>({...u,type:String(u.type),rooms:Array.isArray(u.rooms)?u.rooms.filter(isNum):[]})):[];
- p.plans=Array.isArray(p.plans)?p.plans.filter(isObj):[];
- p.morePlans=Array.isArray(p.morePlans)?p.morePlans.filter(isObj):[];
+ if(!Array.isArray((d||{}).planOpts)){const x=oldPlanOpts(d||{});p.planOpts=x.opts;if(!pos(p.discount)&&x.disc!=null)p.discount=x.disc}
+ for(const k of['morePlans','plans','offers','hasOffers'])delete p[k];
+ p.planOpts=(Array.isArray(p.planOpts)?p.planOpts:[]).filter(isObj).map(o=>({for:String(o.for||''),dpPct:isNum(o.dpPct)?o.dpPct:null,plan:String(o.plan||''),discount:isNum(o.discount)?o.discount:null}));
+ p.discount=pos(p.discount)?p.discount:null;
  p.hooks=Array.isArray(p.hooks)?p.hooks.filter(v=>typeof v==='string'&&v.trim()):[];
  for(const[k]of FEATS)p.features[k]=Array.isArray(p.features[k])?p.features[k].filter(v=>typeof v==='string'):[];
  if(!Array.isArray(p.files.images))p.files.images=[];
@@ -425,18 +450,6 @@ function matchName(v,list,k,e){
  const al=aliasTo(k,e,v);if(al)return{v:al,hits:[]};
  const key=nameKey(v,kWords(k)),hits=[...new Set(list.filter(x=>nameKey(x,kWords(k))===key))];
  return hits.length===1?{v:hits[0],hits:[]}:{hits}}
-function offerItems(p){
- const out=[];if(!p.hasOffers)return out;
- for(const pl of p.plans){const parts=[];if(isNum(pl.dpPct))parts.push(pct(pl.dpPct)+' down payment');if(pl.plan)parts.push(planLabel(pl.plan));
-  if(!parts.length)continue;
-  out.push({t:kindLabel(pl)+' payment plan'+(parts.length?': '+parts.join(' · '):''),end:pl.end})}
- const o=p.offers;
- if(o.cash.on&&pos(o.cash.pct))out.push({t:'Cash discount '+pct(o.cash.pct),end:o.cash.end});
- if(o.general.on&&pos(o.general.pct))out.push({t:'General discount '+pct(o.general.pct),end:o.general.end});
- if(o.payGet.on&&pos(o.payGet.pay)&&pos(o.payGet.get))out.push({t:`Pay ${pct(o.payGet.pay)}, get ${pct(o.payGet.get)} discount`,end:o.payGet.end});
- if(o.occasion.on&&pos(o.occasion.pct))out.push({t:occLabel(o.occasion)+' offer '+pct(o.occasion.pct),end:o.occasion.end});
- const t=today();return out.map(i=>({...i,active:!i.end||String(i.end)>=t}));
-}
 const roomsOk=p=>p.units.length>0&&p.units.every(u=>NO_ROOMS.has(u.type)||u.rooms.length>0);
 const CHECKS=[
  ['Project name',p=>!!String(p.name||'').trim(),1],['Project number',p=>!!String(p.projectNo||'').trim(),1],['Developer',p=>!!p.developer,1],['Project type',p=>!!p.type,1],
@@ -450,10 +463,10 @@ const CHECKS=[
  ['Catalog',p=>!!(isObj(p.files.catalog)&&p.files.catalog.id),0],['Images',p=>p.files.images.length>0,0],
  ['Contracted with developer',p=>devContracted(p.developer)!==null,0]];
 const status=p=>{const miss=[],missB=[];let ok=0;for(const[l,f,b]of CHECKS){if(f(p))ok++;else{miss.push(l);if(b)missB.push(l)}}return{pct:Math.round(ok/CHECKS.length*100),miss,missB}};
-const badges=p=>{let h='';const n=offerItems(p).filter(i=>i.active).length,st=status(p);
+const badges=p=>{let h='';const st=status(p);
  if(st.missB.length)h+=`<span class="bd bad" title="Missing: ${esc(st.missB.join(', '))}">Missing info</span>`;
  h+=`<span class="bd ${st.pct===100?'full':'mu'}" title="${st.miss.length?'Missing: '+esc(st.miss.join(', ')):'Complete'}">${st.pct}%</span>`;
- if(n)h+=`<span class="bd ok">${n>1?'Offers':'Offer'}</span>`;
+ if(hasDisc(p))h+=`<span class="bd ok" title="${esc([pos(p.discount)?pct(p.discount)+' discount':'',...p.planOpts.filter(o=>pos(o.discount)).map(o=>optFor(o)+': '+pct(o.discount)+' discount')].filter(Boolean).join(' · '))}">Offer</span>`;
  if(hasWaiver(p))h+=`<span class="bd info">Waiver ${esc(pct(p.waiver.pct))}</span>`;
  return h?`<span class="bds">${h}</span>`:''};
 const allList=name=>{const s=new Set(DEF[name]||[]);
@@ -548,12 +561,11 @@ function renderProj(id){
  // View-only people may add a logo that is missing (the database only fills an empty one).
  const vup=(kind,l)=>S.can===false&&S.assets?`<label class="btn up vup"><input type="file" accept="image/*" data-vup="${kind}">${l}</label>`:'';
  const devH=dlg?`<span class="lgt sm"><img src="${blobUrl(dlg)}" alt=""></span>${esc(p.developer)}`:p.developer&&S.can===false?`${esc(p.developer)}${vup('devlogo','Add logo')}`:'';
- const facts=[['Project number',String(p.projectNo||'').trim()||'—'],...(String(p.permitNo||'').trim()?[['Permit number',String(p.permitNo).trim()]]:[]),['Developer',p.developer||'—',devH],['Project type',p.type||'—'],...(p.brand?[['Brand',p.brand]]:[]),['Location',locTxt(p)||'—'],['Starting price',priceM(p.price)],['Down payment',isNum(p.dpPct)?pct(p.dpPct)+(am!=null?' · '+aed(am):''):'—'],['Payment plan',planLabel(p.plan)],...p.morePlans.map(pl=>[mpLabel(pl)+' plan',mpText(pl)]),['Handover',hoText(p)],['Available units',unitsCount(p)],['Date added',fdate(p.createdAt)]];
+ const facts=[['Project number',String(p.projectNo||'').trim()||'—'],...(String(p.permitNo||'').trim()?[['Permit number',String(p.permitNo).trim()]]:[]),['Developer',p.developer||'—',devH],['Project type',p.type||'—'],...(p.brand?[['Brand',p.brand]]:[]),['Location',locTxt(p)||'—'],['Starting price',priceM(p.price)],...(pos(p.discount)?[['Discount',pct(p.discount)]]:[]),['Down payment',isNum(p.dpPct)?pct(p.dpPct)+(am!=null?' · '+aed(am):''):'—'],['Payment plan',planLabel(p.plan)],['Handover',hoText(p)],['Available units',unitsCount(p)],['Date added',fdate(p.createdAt)]];
  const units=p.units.length?`<div class="scroll"><table class="mini"><thead><tr><th>Unit type</th><th>Bedrooms</th><th>Size</th><th>Starting price</th><th>Price / sq ft</th></tr></thead><tbody>${p.units.map(u=>{const v=ppsOf(u);return `<tr><td>${esc(u.type)}</td><td>${esc(roomsTxt(u.rooms)||'—')}</td><td class="num">${isNum(u.size)?nf.format(u.size)+' sq ft':'—'}</td><td class="num">${esc(priceM(u.price))}</td><td class="num">${v?'AED '+nf.format(v):'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">No unit types set.</p>';
  const ft=featText(p),nft=featLines(p).length;
  const feats=ft?`<div class="fbox"><div class="fbox-h"><b>Project features</b><button type="button" class="btn sm" data-act="copyp">Copy</button></div><textarea class="in ta" id="ptext" readonly rows="${Math.min(16,ft.split('\n').length+1)}">${esc(ft)}</textarea></div>`:'<p class="note">No features added.</p>';
- const oi=offerItems(p),act=oi.filter(i=>i.active).length;
- const offers=oi.length?`<ul class="offers">${oi.map(i=>`<li class="${i.active?'':'old'}"><b>${esc(i.t)}</b><span>${i.end?'until '+esc(fdate(i.end)):'no end date'}</span>${i.active?'':'<span class="bd mu">Expired</span>'}</li>`).join('')}</ul>`:'<p class="note">No offers.</p>';
+ const po=p.planOpts,plans=po.length?`<div class="scroll"><table class="mini"><thead><tr><th>Option</th><th>Down payment</th><th>Plan</th><th>Discount</th></tr></thead><tbody>${po.map(o=>`<tr><td>${esc(optFor(o))}</td><td class="num">${esc(optDp(o,p))}</td><td class="num">${esc(optPlan(o,p))}</td><td class="num">${esc(optDisc(o))}</td></tr>`).join('')}</tbody></table></div><p class="note">An empty down payment or plan is the main one.</p>`:'<p class="note">No other payment plans.</p>';
  const wv=hasWaiver(p)?`<p>ADGM fee waiver of <b>${esc(pct(p.waiver.pct))}</b></p>`:'<p class="note">No waiver.</p>';
  const c=p.files.catalog,imgs=p.files.images.filter(f=>isObj(f)&&f.id);
  const links=`<dl class="kv">
@@ -570,7 +582,7 @@ function renderProj(id){
 <div class="secs">
 ${sec('Units',p.units.length?esc(p.units.map(u=>u.type).join(', ')):'None',units)}
 ${sec('Features',nft?nft+(nft===1?' item':' items'):'None',feats)}
-${sec('Offers',act?act+' active':oi.length?'Expired':'None',offers)}
+${sec('Payment plans',po.length?po.length+(po.length===1?' option':' options'):'None',plans)}
 ${sec('Waiver',hasWaiver(p)?'ADGM '+esc(pct(p.waiver.pct)):'None',wv)}
 ${sec('Links & files',[devContracted(p.developer)===true?'Contracted':'',filesN?filesN+(filesN===1?' file':' files'):''].filter(Boolean).join(' · '),links)}
 ${sec('Hooks',p.hooks.length?p.hooks.length+(p.hooks.length===1?' hook':' hooks'):'None',hooks)}
@@ -646,15 +658,15 @@ async function exportPdf(id,btn){
 
   /* the four key figures */
   const am=dpAmt(p);
-  const stats=[isNum(p.price)&&['STARTING PRICE',priceM(p.price),''],isNum(p.dpPct)&&['DOWN PAYMENT',pct(p.dpPct),am!=null?aed(am):''],p.plan&&['PAYMENT PLAN',planLabel(p.plan),''],hoText(p)!=='—'&&['HANDOVER',hoText(p),'']].filter(Boolean);
+  const stats=[isNum(p.price)&&['STARTING PRICE',priceM(p.price),pos(p.discount)?pct(p.discount)+' discount':'',1],isNum(p.dpPct)&&['DOWN PAYMENT',pct(p.dpPct),am!=null?aed(am):''],p.plan&&['PAYMENT PLAN',planLabel(p.plan),''],hoText(p)!=='—'&&['HANDOVER',hoText(p),'']].filter(Boolean);
   const gap=10,cw=(CW-gap*(stats.length-1))/Math.max(1,stats.length),ch=66;
-  stats.forEach(([k,v,sub],i)=>{const x=M+i*(cw+gap);
+  stats.forEach(([k,v,sub,hot],i)=>{const x=M+i*(cw+gap);
    fill(GSOFT);doc.roundedRect(x,y,cw,ch,6,6,'F');fill(GOLD);doc.rect(x,y+12,2.5,ch-24,'F');
    font(7.2,1);color(MUTE);doc.text(k,x+12,y+19,{charSpace:.7});
    let fs=13.5;font(fs,1);let lines=[t(v)];
    if(doc.getTextWidth(lines[0])>cw-20){fs=10.5;font(fs,1);lines=doc.splitTextToSize(t(v),cw-20).slice(0,2)}
    color(DARK);lines.forEach((l,j)=>doc.text(l,x+12,y+37+j*(fs+2)));
-   if(sub){font(8.2);color(MUTE);doc.text(t(sub),x+12,y+ch-10)}});
+   if(sub){font(8.2,hot);color(hot?GOLD:MUTE);doc.text(t(sub),x+12,y+ch-10)}});
   if(stats.length)y+=ch+26;
 
   const head=s=>{room(52);font(12.5,1);color(DARK);doc.text(t(s),M,y+10);fill(GOLD);doc.rect(M,y+17,26,2.2,'F');y+=30};
@@ -676,9 +688,21 @@ async function exportPdf(id,btn){
   if(p.developer)det.push(['Developer',p.developer]);
   if(p.type)det.push(['Project type',p.type]);if(p.brand)det.push(['Brand',p.brand]);
   if(loc)det.push(['Location',loc]);if(isNum(p.availableUnits))det.push(['Available units',unitsCount(p)]);
-  for(const pl of p.morePlans){const tx=mpText(pl);if(tx!=='—')det.push([mpLabel(pl)+' plan',tx])}
   if(hasWaiver(p))det.push(['ADGM fee waiver',pct(p.waiver.pct)]);
   if(det.length){head('Project details');table(det)}
+
+  /* payment plan options: one table, a column only when something is in it */
+  const grid=(rows,ALL)=>{const used=ALL.filter((c,j)=>j===0||rows.some(r=>{const v=c[2](r);return v&&v!=='—'})),rest=used.slice(1).reduce((a,c)=>a+c[1],0);
+   const cols=used.map((c,j)=>[c[0],j===0?CW-rest:c[1],c[2]]);
+   const hdr=()=>{fill(DARK);doc.rect(M,y,CW,24,'F');font(8.6,1);color(WHITE);let x=M;for(const[c,w]of cols){doc.text(c.toUpperCase(),x+10,y+15.5,{charSpace:.4});x+=w}y+=24};
+   room(48);hdr();
+   rows.forEach((r,i)=>{const cells=cols.map(c=>{const v=c[2](r);return v==null?'':String(v)});
+    if(room(25))hdr();
+    fill(i%2?ZEB:WHITE);doc.rect(M,y,CW,25,'F');let x=M;
+    cells.forEach((c,j)=>{font(10,j===0);color(j===0?DARK:INK);doc.text(doc.splitTextToSize(t(c),cols[j][1]-14)[0]||'',x+10,y+16);x+=cols[j][1]});
+    stroke(LINE);doc.setLineWidth(.6);doc.line(M,y+25,M+CW,y+25);y+=25});
+   y+=22};
+  if(p.planOpts.length){head('Payment plans');grid(p.planOpts,[['Option',0,o=>optFor(o)],['Down payment',104,o=>optDp(o,p)],['Plan',96,o=>optPlan(o,p)],['Discount',90,o=>optDisc(o)]])}
 
   if(p.units.length){
    head('Units');
@@ -708,17 +732,6 @@ async function exportPdf(id,btn){
      fill(GSOFT);doc.roundedRect(x,y,w,CH,10,10,'F');color(DARK);doc.text(s,x+PX,y+14.2);x+=w+GP}
     y+=CH+18}
    y+=4}
-
-  /* offers in a gold box */
-  const oi=offerItems(p);
-  if(oi.length){
-   const lines=oi.map(o=>({s:t(o.t+(o.end?' - until '+fdate(o.end):'')+(o.active?'':' (expired)')),on:o.active}));
-   font(10);const wrapped=lines.map(l=>({...l,ls:doc.splitTextToSize(l.s,CW-44)}));
-   const bh=40+wrapped.reduce((a,l)=>a+l.ls.length*13+5,0);
-   room(bh+10);fill(GSOFT);stroke(GOLD);doc.setLineWidth(.9);doc.roundedRect(M,y,CW,bh,8,8,'FD');
-   font(12,1);color(DARK);doc.text('Offers',M+16,y+22);let yy=y+38;
-   for(const l of wrapped){fill(l.on?GOLD:MUTE);doc.circle(M+20,yy-3.2,2.2,'F');font(10);color(l.on?INK:MUTE);doc.text(l.ls,M+30,yy);yy+=l.ls.length*13+5}
-   y+=bh+24}
 
   const lk=[];
   if(isLink(p.links.media))lk.push(['Images / data',p.links.media,p.links.media]);
@@ -757,11 +770,7 @@ const plusBtn=(v,l,dis)=>`<button type="button" class="plus" data-act="addnew" d
 const adder=(key,ph='Name')=>F._adding!==key?'':`<div class="adder"><input class="in" id="adder" data-list="${key}" maxlength="80" placeholder="${ph}" autocomplete="off"><button type="button" class="btn pri" data-act="addok" data-v="${key}">Add</button><button type="button" class="btn" data-act="addx">Cancel</button></div>`;
 const sel=(k,opts,cur,ph,dis,extra='')=>{if(cur!=null&&cur!==''&&!opts.some(o=>String(Array.isArray(o)?o[0]:o)===String(cur)))opts=[...opts,cur];return `<select class="in" data-k="${k}"${dis?' disabled':''}${extra}><option value="">${ph}</option>${opts.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}"${String(v)===String(cur??'')?' selected':''}>${esc(l)}</option>`}).join('')}</select>`};
 const listPick=(k,list,addL)=>`<div class="lp">${sel(k,allList(list),F[k],'Select')}${plusBtn(list,addL)}</div>${adder(list)}`;
-const planPick=(k,cur)=>{const c=getFlag(k)||(!!cur&&!PLANS.includes(cur));
- return `<div class="chips sm">${PLANS.map(v=>chip('pick',k,v,planLabel(v),!c&&cur===v)).join('')}${chip('pick',k,'__custom','Custom',c)}</div>${c?`<input class="in" style="max-width:260px;margin-top:8px" data-k="${k}" value="${esc(cur||'')}" placeholder="e.g. 10/50/40" maxlength="60">`:''}`};
 const fsec=(key,title,hint,body)=>`<details class="sec card" data-sec="${key}"${F._open[key]?' open':''} style="margin-bottom:12px"><summary><b>${title}</b><span class="hint">${hint}</span>${chev}</summary><div class="sb">${body}</div></details>`;
-const offerBox=(k,title,body)=>{const on=F.offers[k].on;return `<div class="ob${on?' on':''}"><label class="ck"><input type="checkbox" data-k="offers.${k}.on"${on?' checked':''}><span>${title}</span></label>${on?body:''}</div>`};
-const pctEnd=k=>`<div class="two">${fld('Discount',affix(nIn(`offers.${k}.pct`,F.offers[k].pct),'%'))}${fld('Ends on',dateIn(`offers.${k}.end`,F.offers[k].end))}</div>`;
 const msMenu=list=>{const q=(F._ms===list?F._msq:'').trim(),ql=q.toLowerCase(),cur=F.features[list];
  const items=allList(list).filter(v=>!q||v.toLowerCase().includes(ql));
  const exact=q&&allList(list).some(v=>v.toLowerCase()===ql);
@@ -779,18 +788,25 @@ const conHTML=()=>{const n=F.developer,c=devConF(n);
  return `<div class="lgrow"><span class="lbl s">Contracted with developer?</span><div class="chips sm">${chip('yn','','yes','Yes',c===true)}${chip('yn','','no','No',c===false)}</div></div><p class="note" style="margin-top:4px">Saved for the developer, so it isn't asked again for its other projects.</p>`};
 const logoPick=(kind,f)=>`<div class="lg">${f?`<span class="lgt"><img src="${blobUrl(f)}" alt=""></span>`:''}${S.assets?`<label class="btn sm up"><input type="file" accept="image/*" data-up="${kind}">${f?'Change':'Upload logo'}</label>`:''}${f?`<button type="button" class="x" data-act="lgdel" data-v="${kind}">Remove</button>`:''}</div>`;
 const wvL=()=>(F.waiver.on&&!isNum(F.waiver.pct)?'':pct(isNum(F.waiver.pct)?F.waiver.pct:2)+' ')+'ADGM Fee Waiver';
-/* More payment plans (not offers): UAE Nationals, Cash or a name, each with its down payment and plan. */
-const morePlansHTML=()=>F.morePlans.map((pl,i)=>`<div class="pcard mp"><div class="phd"><div class="chips sm">${MPK.map(([v,l])=>chip('pick',`morePlans.${i}.kind`,v,l,pl.kind===v)).join('')}</div><button type="button" class="x" data-act="mpdel" data-v="${i}">Remove</button></div>
-${pl.kind==='custom'?`<input class="in" style="max-width:300px;margin-top:8px" data-k="morePlans.${i}.label" value="${esc(pl.label||'')}" placeholder="Plan name" maxlength="60">`:''}
-<div class="two">${fld('Down payment',`<div class="w200">${affix(nIn(`morePlans.${i}.dpPct`,pl.dpPct),'%')}</div>`)}${fld('Payment plan',`<div class="pp">${nIn(`morePlans.${i}.pa`,pl.pa,'',` id="mpa-${i}" aria-label="Payment plan, first part"`)}<span class="sl2">/</span>${nIn(`morePlans.${i}.pb`,pl.pb,'',` id="mpb-${i}" aria-label="Payment plan, second part"`)}</div>`)}</div></div>`).join('')
- +`<button type="button" class="add" data-act="mpadd" style="margin-top:8px">+ Add payment plan</button><div class="err" id="mp-err" hidden></div>`;
+// Choices for a plan option: UAE Nationals, Cash and this project's unit types and bedrooms; anything else is typed.
+const forChoices=()=>{const r=new Set();for(const u of F.units)for(const n of u.rooms)r.add(n);
+ return[...new Set(['UAE Nationals','Cash',...F.units.map(u=>u.type),...[...r].sort((a,b)=>a-b).map(n=>n+' BR')])]};
+const planOptsHTML=()=>{const ch=forChoices(),same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+ return F.planOpts.map((o,i)=>{const cash=isCashFor(o.for),cus=o._c||(!!String(o.for||'').trim()&&!ch.some(c=>same(c,o.for)));
+ return `<div class="pcard mp"><div class="phd"><span class="lbl s" style="margin:0">Plan option for</span><button type="button" class="x" data-act="podel" data-v="${i}">Remove</button></div>
+<div class="chips sm" style="margin-top:6px">${ch.map(c=>chip('pofor',String(i),c,c,!cus&&same(c,o.for))).join('')}${chip('pofor',String(i),'__custom','Custom',cus)}</div>
+${cus?`<input class="in" style="max-width:300px;margin-top:8px" data-k="planOpts.${i}.for" value="${esc(o.for||'')}" placeholder="e.g. 25% down payment" maxlength="60">`:''}
+<div class="po">${cash?'':fld('Down payment',`<div class="w200">${affix(nIn(`planOpts.${i}.dpPct`,o.dpPct,isNum(F.dpPct)?String(F.dpPct):'0'),'%')}</div>`)}${cash?'':fld('Payment plan',`<div class="pp">${nIn(`planOpts.${i}.pa`,o.pa,isNum(F._pa)?String(F._pa):'',` id="poa-${i}" aria-label="Payment plan, first part"`)}<span class="sl2">/</span>${nIn(`planOpts.${i}.pb`,o.pb,isNum(F._pb)?String(F._pb):'',` id="pob-${i}" aria-label="Payment plan, second part"`)}</div>`)}${fld('Discount',`<div class="w200">${affix(nIn(`planOpts.${i}.discount`,o.discount),'%')}</div>`)}</div>
+${cash?'<p class="note" style="margin-top:0">Cash is paid in full, so it has no down payment or plan.</p>':''}</div>`}).join('')
+ +(F.planOpts.length?'<p class="note">An empty down payment or plan means the main one above.</p>':'')
+ +`<button type="button" class="add" data-act="poadd" style="margin-top:8px">+ Add plan option</button><div class="err" id="po-err" hidden></div>`};
 const hooksHTML=()=>`<div class="hooks">${F.hooks.map((h,i)=>`<div class="hook"><textarea class="in" data-k="hooks.${i}" rows="2" maxlength="600" placeholder="Write a hook" aria-label="Hook ${i+1}">${esc(h)}</textarea><button type="button" class="x" data-act="hdel" data-v="${i}">Remove</button></div>`).join('')}</div><button type="button" class="add" data-act="hadd" style="margin-top:8px">+ Add hook</button>`;
 // A developer or area the app doesn't know: Orwah says which one it is (remembered for next time) or adds it as new.
 const iqHTML=(q,i)=>{const dev=q.k==='dev',list=dev?allList('developers'):areasL(q.e),cmp=(a,b)=>a.localeCompare(b);
  const opts=[...q.hits,...list.filter(x=>!q.hits.includes(x)).sort(cmp)];
  return `<div class="iq"><p><b style="display:inline">${dev?'Developer':'Area'} “${esc(q.raw)}”</b> isn't in the list. Is it the same as one of these?</p><div class="lp"><select class="in" data-iq="${i}" aria-label="Same as"><option value="">Same as…</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select><button type="button" class="btn" data-act="iqnew" data-v="${i}">Add as new</button></div></div>`};
 const impHTML=()=>{const im=F._imp;if(!im)return'';
- return `<div class="card imp"><b>Imported from “${esc(im.file)}”</b><p class="note">Check the details, then press Save. Nothing is saved until you do.</p>${(im.ask||[]).map(iqHTML).join('')}${im.bad.length?`<p class="note" style="margin-top:10px"><b style="display:inline">Not imported:</b></p><ul>${im.bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`};
+ return `<div class="card imp"><b>${im.upd?'Updated from':'Imported from'} “${esc(im.file)}”</b><p class="note">${im.upd?'The changes you picked are filled in. Check them, then press Save.':'Check the details, then press Save.'} Nothing is saved until you do.</p>${(im.ask||[]).map(iqHTML).join('')}${im.bad.length?`<p class="note" style="margin-top:10px"><b style="display:inline">Not imported:</b></p><ul>${im.bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`};
 function iqPick(i,val){const im=F&&F._imp,q=im&&im.ask&&im.ask[i];if(!q||!val)return;
  if(q.k==='dev')F.developer=val;else if(F.emirate===q.e){F.area=val;F.subArea=''}
  addAlias({k:q.k,...(q.k==='area'?{e:q.e}:{}),from:nameKey(q.raw,kWords(q.k)),to:val,name:q.raw});
@@ -816,23 +832,6 @@ ${hoX?`<div class="ux">${dateIn('handoverDate',F.handoverDate)}<button type="but
  const ft=featText(F),nft=featLines(F).length;
  const feats=FEATS.map(([k,t,ph])=>fld(t,msBox(k,ph))).join('')+`
 <div class="fbox"><div class="fbox-h"><b>Project features</b><button type="button" class="btn sm" data-act="copyf"${ft?'':' disabled'}>Copy</button></div><textarea class="in ta" id="ftext" readonly rows="${Math.min(16,Math.max(4,ft.split('\n').length+1))}">${esc(ft)}</textarea></div>`;
- const pg=F.offers.payGet,pgC=pg._c||(isNum(pg.pay)&&!['20/20','30/30'].includes(pg.pay+'/'+pg.get));
- const oc=F.offers.occasion;
- const offers=`<div class="tb">
-<h3>Extra payment plans</h3>
-${F.plans.map((pl,i)=>`<div class="pcard"><div class="phd"><div class="chips sm">${PK.map(([v,l])=>chip('pick',`plans.${i}.kind`,v,l,pl.kind===v)).join('')}</div><button type="button" class="x" data-act="pdel" data-v="${i}">Delete plan</button></div>
-${pl.kind==='custom'?`<input class="in" style="max-width:300px;margin-top:8px" data-k="plans.${i}.label" value="${esc(pl.label||'')}" placeholder="Plan name" maxlength="60">`:''}
-<div class="two">${fld('Down payment',affix(nIn(`plans.${i}.dpPct`,pl.dpPct),'%'))}${fld('Ends on',dateIn(`plans.${i}.end`,pl.end))}</div>
-${fld('Payment plan',planPick(`plans.${i}.plan`,pl.plan))}</div>`).join('')}
-<button type="button" class="add" data-act="padd" style="margin-top:8px">+ Add a payment plan</button>
-<h3>Ready offers</h3>
-${offerBox('cash','Cash discount',pctEnd('cash'))}
-${offerBox('general','General discount',pctEnd('general'))}
-${offerBox('payGet','Pay X%, get X% discount',`${fld('Offer',`<div class="chips sm">${['20/20','30/30'].map(v=>chip('pg','',v,v,!pgC&&pg.pay+'/'+pg.get===v)).join('')}${chip('pg','','__custom','Custom',pgC)}</div>`)}
-${pgC?`<div class="two">${fld('Pay',affix(nIn('offers.payGet.pay',pg.pay),'%'))}${fld('Get discount',affix(nIn('offers.payGet.get',pg.get),'%'))}</div>`:''}
-<div class="two">${fld('Ends on',dateIn('offers.payGet.end',pg.end))}</div>`)}
-${offerBox('occasion','Occasion offer',`${fld('Occasion',`<div class="chips sm">${OCC.map(([v,l])=>chip('pick','offers.occasion.kind',v,l,oc.kind===v)).join('')}</div>${oc.kind==='custom'?`<input class="in" style="max-width:300px;margin-top:8px" data-k="offers.occasion.name" value="${esc(oc.name||'')}" placeholder="Occasion name" maxlength="60">`:''}`)}${pctEnd('occasion')}`)}
-</div>`;
  const upNote=S.up?`<p class="note">Uploading ${S.up} file${S.up>1?'s':''}…</p>`:'';
  const catalog=isObj(c)&&c.id?`<div class="file"><a href="${blobUrl(c)}" target="_blank" rel="noopener">${esc(c.name||'Catalog')}</a><button type="button" class="x" data-act="fdel" data-v="catalog">Remove</button></div>`
   :S.assets?`<label class="btn up"><input type="file" accept="application/pdf,.pdf" data-up="catalog">Upload PDF</label>`:'<p class="note">Only editors can upload files.</p>';
@@ -855,14 +854,14 @@ ${fld('Brand',listPick('brand','brands','New brand'))}
 ${fld('Available unit types',unitsCore)}
 ${fld('Location',loc)}
 ${fld('Starting price',`<div class="w320">${affix(mIn('price',F.price,'0.0'),'AED M')}</div><div class="calc" id="price-full">${isNum(F.price)?'= <b>'+esc(aed(F.price))+'</b>':''}</div>`)}
+${fld('Discount',`<div class="w200">${affix(nIn('discount',F.discount),'%')}</div><p class="note" style="margin-top:6px">For the whole project. Shown with the price; prices aren't changed.</p>`)}
 ${fld('Down payment',`<div class="w200">${affix(nIn('dpPct',F.dpPct),'%')}</div><div class="calc" id="dp-amt">${am!=null?'= <b>'+esc(aed(am))+'</b>':''}</div>`)}
-${fld('Payment plan',`<div class="pp">${nIn('_pa',F._pa,'',' id="pa" aria-label="Payment plan, first part"')}<span class="sl2">/</span>${nIn('_pb',F._pb,'',' id="pb" aria-label="Payment plan, second part"')}</div><div class="err" id="pp-err" hidden></div>${morePlansHTML()}`)}
+${fld('Payment plan',`<div class="pp">${nIn('_pa',F._pa,'',' id="pa" aria-label="Payment plan, first part"')}<span class="sl2">/</span>${nIn('_pb',F._pb,'',' id="pb" aria-label="Payment plan, second part"')}</div><div class="err" id="pp-err" hidden></div>${planOptsHTML()}`)}
 ${fld('Handover',ho)}
 ${fld('Available units',`<div class="w200">${affix(nIn('availableUnits',F.availableUnits,'0'),'units')}</div>`)}
 </section>
 ${fsec('units','Units',F.units.length?esc(F.units.map(u=>u.type).join(', ')):'',unitsSec)}
 ${fsec('features','Features',nft?nft+(nft===1?' item':' items'):'',feats)}
-<section class="card fs"><label class="sw"><input type="checkbox" data-k="hasOffers"${F.hasOffers?' checked':''}><span class="tr"></span><span class="tl"><b>Has offers?</b></span></label>${F.hasOffers?offers:''}</section>
 <section class="card fs"><label class="sw"><input type="checkbox" data-k="waiver.on"${F.waiver.on?' checked':''}><span class="tr"></span><span class="tl"><b id="wv-l">${esc(wvL())}</b></span></label>${F.waiver.on?`<div class="tb"><div class="w200">${fld('Waiver',affix(nIn('waiver.pct',F.waiver.pct),'%'))}</div></div>`:''}</section>
 ${fsec('links','Links & files',[F.links.official?'Developer link':'',isObj(c)&&c.id?'Catalog':'',F.files.images.length?F.files.images.length+(F.files.images.length===1?' image':' images'):''].filter(Boolean).join(' · '),links)}
 ${fsec('hooks','Hooks',F.hooks.length?F.hooks.length+(F.hooks.length===1?' hook':' hooks'):'',hooksHTML())}
@@ -885,8 +884,8 @@ function initForm(id){
  const f=Object.assign(JSON.parse(JSON.stringify(base)),{_id:id||null,_open:{},_adding:null,_ms:null,_msq:'',_pa:null,_pb:null,_pbT:false,_hoX:false,_dl:{},_dc:{},_dcOpen:false,_hash:id?'edit-'+id:'add'});
  const m=String(f.plan||'').match(/^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/);
  if(m){f._pa=+m[1];f._pb=+m[2];f._pbT=true}
- f.morePlans=f.morePlans.map(pl=>{const x=String(pl.plan||'').match(/^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/);
-  return{kind:pl.kind||'',label:pl.label||'',dpPct:isNum(pl.dpPct)?pl.dpPct:null,pa:x?+x[1]:null,pb:x?+x[2]:null,_pbT:!!x}});
+ f.planOpts=f.planOpts.map(o=>{const x=String(o.plan||'').match(/^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/);
+  return{for:o.for||'',dpPct:isNum(o.dpPct)?o.dpPct:null,pa:x?+x[1]:null,pb:x?+x[2]:null,_pbT:!!x,_raw:x?'':String(o.plan||''),discount:isNum(o.discount)?o.discount:null,_c:false}});
  f._base=snap(f);
  return f;
 }
@@ -925,11 +924,11 @@ fm.addEventListener('input',e=>{
  if(k==='_pa'&&!F._pbT){F._pb=isNum(F._pa)&&F._pa<=100?Math.round((100-F._pa)*100)/100:null;$('#pb').value=F._pb??''}
  if(k==='_pb')F._pbT=el.value!=='';
  if(k==='_pa'||k==='_pb')$('#pp-err').hidden=true;
- const mm=k.match(/^morePlans\.(\d+)\.(pa|pb)$/);
- if(mm){const pl=F.morePlans[+mm[1]];
-  if(mm[2]==='pa'&&!pl._pbT){pl.pb=isNum(pl.pa)&&pl.pa<=100?Math.round((100-pl.pa)*100)/100:null;const o=$('#mpb-'+mm[1]);if(o)o.value=pl.pb??''}
-  if(mm[2]==='pb')pl._pbT=el.value!=='';
-  const er=$('#mp-err');if(er)er.hidden=true}
+ const mm=k.match(/^planOpts\.(\d+)\.(pa|pb)$/);
+ if(mm){const pl=F.planOpts[+mm[1]];pl._raw='';
+  if(mm[2]==='pa'&&!pl._pbT){pl.pb=isNum(pl.pa)&&pl.pa<=100?Math.round((100-pl.pa)*100)/100:null;const o=$('#pob-'+mm[1]);if(o)o.value=pl.pb??''}
+  if(mm[2]==='pb')pl._pbT=el.value!==''}
+ if(k.startsWith('planOpts.')||k==='discount'){const er=$('#po-err');if(er)er.hidden=true}
  if(k.startsWith('units.')){const i=k.split('.')[1],o=$('#pps-'+i);if(o)o.textContent=ppsText(F.units[i])}
  if(k==='name')$('#name-err').hidden=true;
  if(k==='waiver.pct'){const l=$('#wv-l');if(l)l.textContent=wvL()}
@@ -981,13 +980,13 @@ fm.addEventListener('click',e=>{
   case'udel':F.units.splice(+raw,1);break;
   case'hoexact':F._hoX=true;break;
   case'hoclear':F._hoX=false;F.handoverDate='';break;
-  case'padd':F.plans.push({kind:'cash',label:'',dpPct:null,plan:'',end:''});break;
-  case'mpadd':F.morePlans.push({kind:'',label:'',dpPct:null,pa:null,pb:null});break;
-  case'mpdel':F.morePlans.splice(+raw,1);break;
+  case'poadd':F.planOpts.push({for:'',dpPct:null,pa:null,pb:null,_pbT:false,_raw:'',discount:null,_c:false});break;
+  case'podel':F.planOpts.splice(+raw,1);break;
+  case'pofor':{const o=F.planOpts[+k];if(!o)break;
+   if(raw==='__custom'){if(!o._c&&forChoices().some(c=>c.toLowerCase()===String(o.for||'').trim().toLowerCase()))o.for='';o._c=true}
+   else{const was=String(o.for||'').trim().toLowerCase()===raw.toLowerCase();o._c=false;o.for=was?'':raw}break}
   case'hadd':F.hooks.push('');F._open.hooks=true;renderForm();{const t=fm.querySelectorAll('[data-k^="hooks."]');t.length&&t[t.length-1].focus()}return;
   case'hdel':F.hooks.splice(+raw,1);break;
-  case'pdel':F.plans.splice(+raw,1);break;
-  case'pg':{const pg=F.offers.payGet;if(raw==='__custom')pg._c=true;else{const[x,y]=raw.split('/').map(Number);pg.pay=x;pg.get=y;pg._c=false}break}
   case'yn':{const n=F.developer;if(!n)break;const val=raw==='yes',cur=devConF(n);F._dc[n]=cur===val?null:val;break}
   case'dcchg':F._dcOpen=true;break;
   case'lgdel':if(raw==='logo')F.files.logo=null;else if(F.developer)F._dl[F.developer]=null;break;
@@ -1049,20 +1048,18 @@ async function save(target,viaNav){
  if(!name){$('#name-err').hidden=false;const n=$('#f-name');n.focus();n.scrollIntoView({block:'center'});return}
  if(isNum(F._pa)!==isNum(F._pb)){const pe=$('#pp-err');pe.textContent='Fill in both parts of the payment plan, e.g. 40 / 60.';pe.hidden=false;pe.scrollIntoView({block:'center'});return}
  if(isNum(F.dpPct)&&F.dpPct>100){fail('The down payment is more than 100%.');return}
- if(F.morePlans.some(pl=>isNum(pl.pa)!==isNum(pl.pb)||(isNum(pl.dpPct)&&pl.dpPct>100))){const pe=$('#mp-err');pe.textContent='Check the extra payment plans: fill in both parts of each plan, and a down payment up to 100%.';pe.hidden=false;pe.scrollIntoView({block:'center'});return}
+ if(isNum(F.discount)&&F.discount>100){fail('The discount is more than 100%.');return}
+ if(F.planOpts.some(o=>(!isCashFor(o.for)&&isNum(o.pa)!==isNum(o.pb))||[o.dpPct,o.discount].some(v=>isNum(v)&&v>100))){const pe=$('#po-err');pe.textContent='Check the plan options: fill in both parts of each plan, and percentages up to 100%.';pe.hidden=false;pe.scrollIntoView({block:'center'});return}
  const id=F._id||newId(),d=clean(F);
  d.name=name;d.brand=String(d.brand||'').trim();d.projectNo=String(d.projectNo||'').trim().slice(0,60);d.permitNo=String(d.permitNo||'').trim().slice(0,60);
  d.plan=isNum(F._pa)?`${F._pa}/${F._pb}`:'';
- d.morePlans=F.morePlans.map(pl=>({kind:pl.kind||'',label:pl.kind==='custom'?String(pl.label||'').trim().slice(0,60):'',dpPct:isNum(pl.dpPct)?pl.dpPct:null,plan:isNum(pl.pa)&&isNum(pl.pb)?`${pl.pa}/${pl.pb}`:''})).filter(pl=>isNum(pl.dpPct)||pl.plan);
+ d.discount=pos(F.discount)?F.discount:null;
+ d.planOpts=F.planOpts.map(o=>{const cash=isCashFor(o.for);return{for:String(o.for||'').trim().replace(/\s+/g,' ').slice(0,60),dpPct:!cash&&isNum(o.dpPct)?o.dpPct:null,plan:cash?'':isNum(o.pa)&&isNum(o.pb)?`${o.pa}/${o.pb}`:String(o._raw||''),discount:pos(o.discount)?o.discount:null}}).filter(o=>isNum(o.dpPct)||o.plan||pos(o.discount));
  d.hooks=F.hooks.map(h=>String(h||'').trim()).filter(Boolean);
  d.units=d.units.filter(u=>u.type).map(u=>({type:u.type,rooms:(u.rooms||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=10).sort((a,b)=>a-b),size:isNum(u.size)?u.size:null,price:isNum(u.price)?u.price:null}));
  d.availableUnits=isNum(d.availableUnits)?Math.round(d.availableUnits):null;
  d.dpAmount=dpAmt(d);
  d.featuresText=featText(F);
- for(const k of['cash','general','occasion'])if(!pos(d.offers[k].pct))d.offers[k].on=false;
- if(!(pos(d.offers.payGet.pay)&&pos(d.offers.payGet.get)))d.offers.payGet.on=false;
- d.plans=d.plans.filter(pl=>isNum(pl.dpPct)||pl.plan);
- if(!d.plans.length&&!['cash','general','payGet','occasion'].some(k=>d.offers[k].on))d.hasOffers=false;
  if(!pos(d.waiver.pct))d.waiver.on=false;
  d.links.official=normUrl(d.links.official);d.links.media=normUrl(d.links.media);
  const now=new Date().toISOString();d.createdAt=F.createdAt||now;d.updatedAt=now;
@@ -1075,9 +1072,9 @@ async function save(target,viaNav){
 }
 function ask(o){
  const m=$('#modal'),y=$('#m-yes'),n=$('#m-no'),a=$('#m-alt');
- $('#m-t').textContent=o.title;$('#m-p').textContent=o.text;
+ $('#m-t').textContent=o.title;$('#m-p').textContent=o.text;$('#m-x').innerHTML=o.html||'';
  y.textContent=o.yes;y.className='btn '+(o.yesCls||'pri');n.textContent=o.no||'Cancel';
- a.hidden=!o.alt;a.textContent=o.alt||'';
+ a.hidden=!o.alt;a.textContent=o.alt||'';a.classList.toggle('plain',!!o.altPlain);
  const close=()=>{m.hidden=true;y.onclick=n.onclick=a.onclick=null};
  n.onclick=close;y.onclick=()=>{close();o.onYes()};a.onclick=()=>{close();o.onAlt&&o.onAlt()};
  m.hidden=false;n.focus();
@@ -1100,7 +1097,7 @@ function askDel(){
     toast('Project deleted',async()=>{try{await S.db.doc('projects/'+id).set(clean(old));toast('Project restored')}catch(e){toast(errText(e))}})}
    catch(e){toast(errText(e))}}});
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)$('#m-no').click()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#modal').hidden)$('#m-no').click();else if(!$('#upd').hidden)closeUpd()});
 window.addEventListener('beforeunload',e=>{if(view==='form'&&dirty()){e.preventDefault();e.returnValue=''}});
 
 /* ---------- import (the agent's template CSV, also when it is saved as .csv.txt) ---------- */
@@ -1174,11 +1171,15 @@ function importCsv(text,fileName){
  const pp=get('payment plan');if(pp&&!two('Payment plan',pp)){const x=imPlan(pp);if(x){f._pa=x[0];f._pb=x[1];f._pbT=true}else no('Payment plan',pp,'not like 40/60')}
  for(let i=2;i<=6;i++){const name=get(`payment plan ${i} name`),dpv=get(`payment plan ${i} down payment`),pv=get(`payment plan ${i}`)||get(`payment plan ${i} plan`);
   if(!name&&!dpv&&!pv)continue;
-  const pl={kind:'custom',label:'',dpPct:null,pa:null,pb:null,_pbT:false};
-  if(/national|emirati|uae citizen/i.test(name))pl.kind='nationals';else if(/^\s*cash\b/i.test(name))pl.kind='cash';else{pl.kind=name?'custom':'';pl.label=name.slice(0,60)}
+  const sd=splitDisc(name);let fr=sd.t,bm;
+  if(/national|emirati|uae citizen/i.test(fr))fr='UAE Nationals';else if(/^\s*cash\b/i.test(fr))fr='Cash';
+  else if((bm=fr.match(/^\s*(\d+)\s*(?:br|bhk|beds?|bedrooms?)\s*$/i)))fr=bm[1]+' BR';
+  const pl={for:fr.slice(0,60),dpPct:null,pa:null,pb:null,_pbT:false,_raw:'',discount:sd.d,_c:false};
   if(dpv){const n=imPct(dpv);if(n!=null)pl.dpPct=n;else no(`Payment plan ${i} down payment`,dpv,'not a percentage')}
   if(pv){const x=imPlan(pv);if(x){pl.pa=x[0];pl.pb=x[1];pl._pbT=true}else no(`Payment plan ${i}`,pv,'not like 40/60')}
-  if(isNum(pl.dpPct)||isNum(pl.pa))f.morePlans.push(pl)}
+  const dc=get(`payment plan ${i} discount`);if(dc){const n=imPct(dc);if(n!=null)pl.discount=n;else no(`Payment plan ${i} discount`,dc,'not a percentage')}
+  if(isNum(pl.dpPct)||isNum(pl.pa)||pos(pl.discount))f.planOpts.push(pl)}
+ const ds=get('discount');if(ds&&!two('Discount',ds)){const n=imPct(ds);if(n!=null)f.discount=n;else no('Discount',ds,'not a percentage')}
  const ho=get('handover');if(ho&&!two('Handover',ho)){const x=imHo(ho);if(x){f.handoverQ=x.q||null;f.handoverY=x.y||null;if(x.date){f.handoverDate=x.date;f._hoX=true}}else no('Handover',ho,'not a date')}
  const au=get('available units');if(au&&!two('Available units',au)){const x=digits(au).replace(/,/g,'').match(/\d+/);if(x)f.availableUnits=+x[0];else no('Available units',au,'not a number')}
  // selling points, nearby, amenities and keywords: everything written is taken
@@ -1198,8 +1199,89 @@ $('#imp').addEventListener('change',async e=>{
  let text='';try{text=await file.text()}catch(err){toast("Couldn't read the file");return}
  const f=importCsv(text,file.name);
  if(!f){toast("This file doesn't look like the KATAL template");return}
- F=f;view='form';if(location.hash==='#add')route();else location.hash='add';
+ const c=sameProjects(f);if(c.length)askSame(f,c);else openNew(f);
 });
+const openNew=f=>{F=f;view='form';if(location.hash==='#add')route();else location.hash='add'};
+
+/* ---------- a file for a project that is already in the app: update it or add a new one ---------- */
+// "Zbriz by Tres", "Zbriz Residences" and "Zbriz Abu Dhabi" are the same project name.
+const PROJ_WORDS=new Set(['residences','residence','tower','towers','the','abu','dhabi','dubai','sharjah','ajman','at','project','apartments','apartment','villas','al','el']);
+const projKey=v=>nameKey(String(v||'').replace(/\s+by\s+.*$/i,''),PROJ_WORDS);
+function sameProjects(f){
+ const k=projKey(f.name),dk=devKey(f.developer),out=[];if(!k)return out;
+ for(const[id,p]of S.projects){const pk=projKey(p.name);if(!pk)continue;
+  const pd=devKey(p.developer),sameDev=!!dk&&pd===dk,clash=!!dk&&!!pd&&pd!==dk;
+  const exact=pk===k,part=!exact&&!clash&&Math.min(pk.length,k.length)>=5&&(pk.includes(k)||k.includes(pk));
+  if(exact||part)out.push({id,p,score:(exact?2:0)+(sameDev?1:0)})}
+ return out.sort((a,b)=>b.score-a.score||String(b.p.updatedAt||'').localeCompare(String(a.p.updatedAt||'')))}
+function askSame(f,c){
+ const one=c.length===1,p0=c[0].p,desc=p=>[p.name,p.developer,isNum(p.price)?priceM(p.price):'',p.updatedAt?'updated '+fdate(p.updatedAt):''].filter(Boolean).join(' · ');
+ ask({title:'Already in the app?',
+  text:one?`“${f.name}” looks like “${p0.name}”${p0.developer?' by '+p0.developer:''}. Update that project with this file, or add it as a new project?`
+   :`“${f.name}” looks like ${c.length} projects in the app. Pick the one to update, or add it as a new project.`,
+  html:one?'':`<select class="in" id="m-sel" aria-label="Project to update">${c.map(x=>`<option value="${esc(x.id)}">${esc(desc(x.p))}</option>`).join('')}</select>`,
+  yes:'Update it',no:'Cancel',alt:'Add as new',altPlain:true,
+  onYes:()=>{const sl=$('#m-sel');openUpd(one||!sl?c[0].id:sl.value,f)},onAlt:()=>openNew(f)})}
+let UPD=null;
+/** Lists only what the file changes: empty in the project → filled in; different → old → new; empty in the file → kept.
+    New selling points, nearby, amenities, keywords and plan options are added to what is there. */
+function openUpd(id,f){
+ const o=initForm(id);if(!o){toast("This project wasn't found");return}
+ const items=[],same={n:0},em=v=>v==null||v==='',lo=v=>String(v||'').trim().toLowerCase(),txt=v=>String(v);
+ const cmp=(g,l,ov,nv,fmt,ap,on=true)=>{if(em(nv))return;if(!em(ov)&&String(ov)===String(nv)){same.n++;return}items.push({g,l,o:em(ov)?'':fmt(ov),n:fmt(nv),on,ap})};
+ cmp('Basics','Project name',o.name,f.name,txt,t=>{t.name=f.name},false);
+ cmp('Basics','Developer',o.developer,f.developer,txt,t=>{t.developer=f.developer;t._dcOpen=false});
+ cmp('Basics','Project type',o.type,f.type,txt,t=>{t.type=f.type});
+ cmp('Basics','Brand',o.brand,f.brand,txt,t=>{t.brand=f.brand});
+ if(f.emirate||f.area){const ne=f.emirate||o.emirate,na=f.area||(ne===o.emirate?o.area:'');
+  if(ne===o.emirate&&na===o.area)same.n++;
+  else items.push({g:'Basics',l:'Location',o:[o.subArea,o.area,o.emirate].filter(Boolean).join(', '),n:[na,ne].filter(Boolean).join(', '),on:true,ap:t=>{if(t.emirate!==ne||t.area!==na)t.subArea='';t.emirate=ne;t.area=na}})}
+ cmp('Basics','Starting price',o.price,f.price,priceM,t=>{t.price=f.price});
+ cmp('Basics','Discount',o.discount,f.discount,pct,t=>{t.discount=f.discount});
+ cmp('Basics','Down payment',o.dpPct,f.dpPct,pct,t=>{t.dpPct=f.dpPct});
+ cmp('Basics','Payment plan',isNum(o._pa)?o._pa+'/'+o._pb:o.plan,isNum(f._pa)?f._pa+'/'+f._pb:'',txt,t=>{t._pa=f._pa;t._pb=f._pb;t._pbT=true});
+ const hoT=x=>{const h=hoText(x);return h==='—'?'':h};
+ cmp('Basics','Handover',hoT(o),hoT(f),txt,t=>{t.handoverQ=f.handoverQ;t.handoverY=f.handoverY;t.handoverDate=f.handoverDate;t._hoX=!!f.handoverDate});
+ cmp('Basics','Available units',o.availableUnits,f.availableUnits,v=>nf.format(v),t=>{t.availableUnits=f.availableUnits});
+ if(f.waiver.on)cmp('Basics','ADGM fee waiver',o.waiver.on?o.waiver.pct:null,f.waiver.pct,pct,t=>{t.waiver.on=true;t.waiver.pct=f.waiver.pct});
+ // units, one unit type at a time
+ for(const u of f.units){const ou=o.units.find(x=>x.type===u.type),uf=t=>t.units.find(x=>x.type===u.type);
+  if(!ou){items.push({g:'Units',l:'New unit type',add:1,o:'',n:[unitTxt(u),isNum(u.size)?nf.format(u.size)+' sq ft':'',isNum(u.price)?priceM(u.price):''].filter(Boolean).join(' · '),on:true,
+   ap:t=>{if(!uf(t))t.units.push(JSON.parse(JSON.stringify(u)))}});continue}
+  cmp('Units',u.type+' bedrooms',roomsTxt(ou.rooms),roomsTxt(u.rooms),txt,t=>{const x=uf(t);if(x)x.rooms=[...u.rooms]});
+  cmp('Units',u.type+' size',ou.size,u.size,v=>nf.format(v)+' sq ft',t=>{const x=uf(t);if(x)x.size=u.size});
+  cmp('Units',u.type+' starting price',ou.price,u.price,priceM,t=>{const x=uf(t);if(x)x.price=u.price})}
+ // plan options: the same "for" is compared, a new one is added
+ const optTxt=x=>[isNum(x.dpPct)?pct(x.dpPct)+' down payment':'',isNum(x.pa)?x.pa+'/'+x.pb:x._raw||'',pos(x.discount)?pct(x.discount)+' discount':''].filter(Boolean).join(' · ');
+ for(const n of f.planOpts){const k=lo(n.for),of=t=>k?t.planOpts.find(x=>lo(x.for)===k):null,ox=of(o);
+  if(!ox){items.push({g:'Payment plans',l:'New plan option',add:1,o:'',n:optFor(n)+': '+(optTxt(n)||'—'),on:true,ap:t=>{t.planOpts.push(JSON.parse(JSON.stringify(n)))}});continue}
+  const m={...ox};if(isNum(n.dpPct))m.dpPct=n.dpPct;if(isNum(n.pa)){m.pa=n.pa;m.pb=n.pb;m._raw=''}if(pos(n.discount))m.discount=n.discount;
+  if(optTxt(m)===optTxt(ox)){same.n++;continue}
+  items.push({g:'Payment plans',l:optFor(ox),o:optTxt(ox),n:optTxt(m),on:true,ap:t=>{const x=of(t);if(x)Object.assign(x,{dpPct:m.dpPct,pa:m.pa,pb:m.pb,_pbT:true,_raw:m._raw,discount:m.discount})}})}
+ // selling points, nearby, amenities, keywords: only the new ones, added to the list
+ for(const[key,label]of FEATS){const have=new Set(o.features[key].map(lo));
+  for(const v of f.features[key])if(!have.has(lo(v)))items.push({g:label,l:'',o:'',n:v,on:true,feat:1,ap:t=>{if(!t.features[key].some(x=>lo(x)===lo(v)))t.features[key].push(v)}})}
+ const im=f._imp||{};
+ UPD={id,name:o.name,file:im.file||'CSV',bad:im.bad||[],ask:im.ask||[],items,same:same.n};
+ renderUpd()}
+function renderUpd(){const u=UPD,el=$('#upd .dlg');if(!u)return;
+ const groups=[...new Set(u.items.map(x=>x.g))];
+ const rows=groups.map(g=>`<h4>${esc(g)}${u.items.some(x=>x.g===g&&x.feat)?' · new':''}</h4>${u.items.map((x,i)=>x.g!==g?'':`<label class="urow2"><input type="checkbox" data-u="${i}"${x.on?' checked':''}><span>${x.l?`<b>${esc(x.l)}</b>`:''}${x.feat||x.add?`<span class="chg">${esc(x.n)}</span>`:`<span class="chg">${x.o?`<s>${esc(x.o)}</s>`:'<i>Empty</i>'} → ${esc(x.n)}</span>`}</span></label>`).join('')}`).join('');
+ const bad=u.bad.length,n=u.items.length;
+ el.innerHTML=`<h3 id="u-t">Update “${esc(u.name)}”</h3><p style="margin-bottom:6px">From “${esc(u.file)}”. ${n?"Only what is different is listed; untick what you don't want. Nothing empty in the file is erased.":'Nothing new: everything in the file is already in this project.'}</p>
+${rows}${u.same?`<p class="note" style="margin-top:14px">${u.same} ${u.same===1?'field is':'fields are'} the same.</p>`:''}${bad?`<p class="note">${bad} ${bad===1?'value':'values'} couldn't be read; ${bad===1?'it is':'they are'} listed in the form.</p>`:''}
+<div class="acts"><button type="button" class="btn" data-uact="x">${n?'Cancel':'Close'}</button>${n?'<button type="button" class="btn pri" data-uact="go">Import</button>':''}</div>`;
+ $('#upd').hidden=false;el.scrollTop=0;el.querySelector(n?'[data-uact="go"]':'[data-uact]').focus()}
+function closeUpd(){$('#upd').hidden=true;UPD=null}
+function applyUpd(){const u=UPD;closeUpd();if(!u)return;
+ const t=initForm(u.id);if(!t){toast("This project wasn't found");return}
+ for(const x of u.items)if(x.on)x.ap(t);
+ t._imp={file:u.file,bad:u.bad,ask:u.ask,upd:true};
+ if(u.items.some(x=>x.on&&x.g==='Units'))t._open.units=true;
+ if(u.items.some(x=>x.on&&x.feat))t._open.features=true;
+ F=t;view='form';location.hash='edit-'+u.id}
+$('#upd').addEventListener('change',e=>{const i=e.target.dataset.u;if(i!=null&&UPD)UPD.items[+i].on=e.target.checked});
+$('#upd').addEventListener('click',e=>{const b=e.target.closest('[data-uact]');if(!b)return;if(b.dataset.uact==='go')applyUpd();else closeUpd()});
 
 /* ---------- developers & areas: logo, contracted, other names, merge (Admin) ---------- */
 const MOPEN=new Set();
