@@ -270,7 +270,7 @@ table.home td{white-space:nowrap}.mmeta{display:none}
  <div class="card pad">
   <div class="ch"><div><h2>Current projects</h2><div class="lead" id="count">Off-plan projects</div></div><label class="btn sm up w imp-l" title="Import a project from the template CSV"><input type="file" id="imp" accept=".csv,.txt,text/csv,text/plain"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span>Import CSV</span></label><a class="btn sm w" href="#manage">Developers &amp; areas</a></div>
   <div class="filters">
-   <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Search by project name" autocomplete="off" aria-label="Search by project name"></label>
+   <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Search by name or number" autocomplete="off" aria-label="Search by project name or number"></label>
    <select class="in" id="f-dev" aria-label="Developer"><option value="">All developers</option></select>
    <select class="in" id="f-area" aria-label="Area"><option value="">All areas</option></select>
    <div class="price"><input class="in" id="f-min" inputmode="decimal" placeholder="Min (M)" aria-label="Minimum price in millions" autocomplete="off"><span>–</span><input class="in" id="f-max" inputmode="decimal" placeholder="Max (M)" aria-label="Maximum price in millions" autocomplete="off"></div>
@@ -359,7 +359,7 @@ const occLabel=o=>o.kind==='custom'?(o.name||'Occasion'):(lab(OCC,o.kind)||'Occa
 const MPK=[['nationals','UAE Nationals'],['cash','Cash'],['custom','Custom']];
 const mpLabel=pl=>pl.kind==='custom'?(String(pl.label||'').trim()||'Custom'):(lab(MPK,pl.kind)||'Other');
 const mpText=pl=>[isNum(pl.dpPct)?pct(pl.dpPct)+' down payment':'',pl.plan?planLabel(pl.plan):''].filter(Boolean).join(' · ')||'—';
-const blank=()=>({name:'',developer:'',type:'',brand:'',units:[],emirate:'',area:'',subArea:'',price:null,dpPct:null,plan:'',morePlans:[],handoverQ:null,handoverY:null,handoverDate:'',availableUnits:null,
+const blank=()=>({name:'',projectNo:'',permitNo:'',developer:'',type:'',brand:'',units:[],emirate:'',area:'',subArea:'',price:null,dpPct:null,plan:'',morePlans:[],handoverQ:null,handoverY:null,handoverDate:'',availableUnits:null,
  features:{selling:[],nearby:[],amenities:[],keywords:[]},hooks:[],hasOffers:false,plans:[],
  offers:{cash:{on:false,pct:null,end:''},general:{on:false,pct:null,end:''},payGet:{on:false,pay:null,get:null,end:''},occasion:{on:false,kind:'',name:'',pct:null,end:''}},
  waiver:{on:false,pct:2},links:{official:'',media:''},files:{catalog:null,images:[],logo:null}});
@@ -439,11 +439,11 @@ function offerItems(p){
 }
 const roomsOk=p=>p.units.length>0&&p.units.every(u=>NO_ROOMS.has(u.type)||u.rooms.length>0);
 const CHECKS=[
- ['Project name',p=>!!String(p.name||'').trim(),1],['Developer',p=>!!p.developer,1],['Project type',p=>!!p.type,1],
+ ['Project name',p=>!!String(p.name||'').trim(),1],['Project number',p=>!!String(p.projectNo||'').trim(),1],['Developer',p=>!!p.developer,1],['Project type',p=>!!p.type,1],
  ['Unit types & bedrooms',roomsOk,1],['Emirate',p=>!!p.emirate,1],['Area',p=>!!p.area,1],
  ['Starting price',p=>isNum(p.price),1],['Down payment',p=>isNum(p.dpPct),1],['Payment plan',p=>!!p.plan,1],
  ['Handover',p=>!!p.handoverDate||(isNum(p.handoverQ)&&isNum(p.handoverY)),1],
- ['Project logo',p=>!!p.files.logo,0],['Developer logo',p=>!!devLogoOf(p.developer),0],
+ ['Permit number',p=>!!String(p.permitNo||'').trim(),0],['Project logo',p=>!!p.files.logo,0],['Developer logo',p=>!!devLogoOf(p.developer),0],
  ['Unit sizes',p=>p.units.length>0&&p.units.every(u=>isNum(u.size)),0],['Unit prices',p=>p.units.length>0&&p.units.every(u=>isNum(u.price)),0],
  ['Selling points',p=>p.features.selling.length>0,0],['Nearby',p=>p.features.nearby.length>0,0],['Amenities',p=>p.features.amenities.length>0,0],['Keywords',p=>p.features.keywords.length>0,0],
  ["Developer's link",p=>!!p.links.official,0],['Images / data link',p=>!!p.links.media,0],
@@ -508,7 +508,7 @@ function renderHome(){
  const since=FL.age?Date.now()-(+FL.age)*864e5:null;
  const total=list.length;
  list=list.filter(({p})=>{
-  if(q&&!String(p.name||'').toLowerCase().includes(q))return false;
+  if(q&&!String(p.name||'').toLowerCase().includes(q)&&!String(p.projectNo||'').toLowerCase().includes(q)&&!String(p.permitNo||'').toLowerCase().includes(q))return false;
   if(FL.dev&&p.developer!==FL.dev)return false;
   if(ar){if(p.emirate!==ar[1])return false;if(ar[0]>=1&&p.area!==ar[2])return false;if(ar[0]>=2&&p.subArea!==ar[3])return false}
   if(FL.min!=null&&!(isNum(p.price)&&p.price>=FL.min))return false;
@@ -548,7 +548,7 @@ function renderProj(id){
  // View-only people may add a logo that is missing (the database only fills an empty one).
  const vup=(kind,l)=>S.can===false&&S.assets?`<label class="btn up vup"><input type="file" accept="image/*" data-vup="${kind}">${l}</label>`:'';
  const devH=dlg?`<span class="lgt sm"><img src="${blobUrl(dlg)}" alt=""></span>${esc(p.developer)}`:p.developer&&S.can===false?`${esc(p.developer)}${vup('devlogo','Add logo')}`:'';
- const facts=[['Developer',p.developer||'—',devH],['Project type',p.type||'—'],...(p.brand?[['Brand',p.brand]]:[]),['Location',locTxt(p)||'—'],['Starting price',priceM(p.price)],['Down payment',isNum(p.dpPct)?pct(p.dpPct)+(am!=null?' · '+aed(am):''):'—'],['Payment plan',planLabel(p.plan)],...p.morePlans.map(pl=>[mpLabel(pl)+' plan',mpText(pl)]),['Handover',hoText(p)],['Available units',unitsCount(p)],['Date added',fdate(p.createdAt)]];
+ const facts=[['Project number',String(p.projectNo||'').trim()||'—'],...(String(p.permitNo||'').trim()?[['Permit number',String(p.permitNo).trim()]]:[]),['Developer',p.developer||'—',devH],['Project type',p.type||'—'],...(p.brand?[['Brand',p.brand]]:[]),['Location',locTxt(p)||'—'],['Starting price',priceM(p.price)],['Down payment',isNum(p.dpPct)?pct(p.dpPct)+(am!=null?' · '+aed(am):''):'—'],['Payment plan',planLabel(p.plan)],...p.morePlans.map(pl=>[mpLabel(pl)+' plan',mpText(pl)]),['Handover',hoText(p)],['Available units',unitsCount(p)],['Date added',fdate(p.createdAt)]];
  const units=p.units.length?`<div class="scroll"><table class="mini"><thead><tr><th>Unit type</th><th>Bedrooms</th><th>Size</th><th>Starting price</th><th>Price / sq ft</th></tr></thead><tbody>${p.units.map(u=>{const v=ppsOf(u);return `<tr><td>${esc(u.type)}</td><td>${esc(roomsTxt(u.rooms)||'—')}</td><td class="num">${isNum(u.size)?nf.format(u.size)+' sq ft':'—'}</td><td class="num">${esc(priceM(u.price))}</td><td class="num">${v?'AED '+nf.format(v):'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">No unit types set.</p>';
  const ft=featText(p),nft=featLines(p).length;
  const feats=ft?`<div class="fbox"><div class="fbox-h"><b>Project features</b><button type="button" class="btn sm" data-act="copyp">Copy</button></div><textarea class="in ta" id="ptext" readonly rows="${Math.min(16,ft.split('\n').length+1)}">${esc(ft)}</textarea></div>`:'<p class="note">No features added.</p>';
@@ -671,6 +671,8 @@ async function exportPdf(id,btn){
 
   // Only what is filled in: an empty field isn't shown at all.
   const det=[];
+  if(String(p.projectNo||'').trim())det.push(['Project number',String(p.projectNo).trim()]);
+  if(String(p.permitNo||'').trim())det.push(['Permit number',String(p.permitNo).trim()]);
   if(p.developer)det.push(['Developer',p.developer]);
   if(p.type)det.push(['Project type',p.type]);if(p.brand)det.push(['Brand',p.brand]);
   if(loc)det.push(['Location',loc]);if(isNum(p.availableUnits))det.push(['Available units',unitsCount(p)]);
@@ -844,6 +846,8 @@ ${impHTML()}
 <form id="pf" novalidate autocomplete="off">
 <section class="card fs"><h2>Basics</h2>
 ${fld('Project name',`<input class="in" id="f-name" data-k="name" value="${esc(F.name)}" maxlength="120" placeholder="Project name"><div class="err" id="name-err" hidden>Enter the project name first.</div>`,true)}
+${fld('Project number',`<input class="in w320" data-k="projectNo" value="${esc(F.projectNo||'')}" maxlength="60" placeholder="Official project number" autocomplete="off">`)}
+${fld('Permit number',`<input class="in w320" data-k="permitNo" value="${esc(F.permitNo||'')}" maxlength="60" placeholder="Permit number" autocomplete="off">`)}
 ${fld('Project logo',logoPick('logo',F.files.logo))}
 ${fld('Developer',listPick('developer','developers','New developer')+(F.developer?`<div class="lgrow"><span class="lbl s">Developer logo</span>${logoPick('devlogo',devLogoF(F.developer))}</div>${conHTML()}`:''))}
 ${fld('Project type',listPick('type','types','New type'))}
@@ -1047,7 +1051,7 @@ async function save(target,viaNav){
  if(isNum(F.dpPct)&&F.dpPct>100){fail('The down payment is more than 100%.');return}
  if(F.morePlans.some(pl=>isNum(pl.pa)!==isNum(pl.pb)||(isNum(pl.dpPct)&&pl.dpPct>100))){const pe=$('#mp-err');pe.textContent='Check the extra payment plans: fill in both parts of each plan, and a down payment up to 100%.';pe.hidden=false;pe.scrollIntoView({block:'center'});return}
  const id=F._id||newId(),d=clean(F);
- d.name=name;d.brand=String(d.brand||'').trim();
+ d.name=name;d.brand=String(d.brand||'').trim();d.projectNo=String(d.projectNo||'').trim().slice(0,60);d.permitNo=String(d.permitNo||'').trim().slice(0,60);
  d.plan=isNum(F._pa)?`${F._pa}/${F._pb}`:'';
  d.morePlans=F.morePlans.map(pl=>({kind:pl.kind||'',label:pl.kind==='custom'?String(pl.label||'').trim().slice(0,60):'',dpPct:isNum(pl.dpPct)?pl.dpPct:null,plan:isNum(pl.pa)&&isNum(pl.pb)?`${pl.pa}/${pl.pb}`:''})).filter(pl=>isNum(pl.dpPct)||pl.plan);
  d.hooks=F.hooks.map(h=>String(h||'').trim()).filter(Boolean);
