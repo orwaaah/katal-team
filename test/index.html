@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KATAL">
 <meta name="format-detection" content="telephone=no">
-<script>window.KATAL_PWA = false; window.KATAL_CONFIG = { fn: 'api-test', schema: 'test', test: true, storageKey: 'katal-test-auth' }; window.KATAL_VERSION = 'test-0e55ec181a6d';</script>
+<script>window.KATAL_PWA = false; window.KATAL_CONFIG = { fn: 'api-test', schema: 'test', test: true, storageKey: 'katal-test-auth' }; window.KATAL_VERSION = 'test-7b3b83d7e42e';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3242,7 +3242,7 @@ function leaveApp() {
 function viewKey() {
   const fin = (S.ui.finSeg || '').replace(':', '~');
   if (S.ui.tab === 'calendar') return ['calendar', S.ui.calSeg || 'calendar', S.ui.readySeg || 'ready', fin, S.ui.storySeg || ''].join(':');
-  if (S.ui.tab === 'content') return ['content', S.ui.contentSeg || 'stories', '', fin, S.ui.storySeg || ''].join(':');
+  if (S.ui.tab === 'content') return ['content', S.ui.contentSeg || '', S.ui.readySeg || 'ready', fin, S.ui.storySeg || ''].join(':');
   if (S.ui.tab === 'tasks' && isAdmin()) return 'tasks:' + (S.ui.workSeg || 'tasks');
   return S.ui.tab;
 }
@@ -3269,7 +3269,7 @@ window.addEventListener('popstate', () => {
     // The place before, with its inner tab: the calendar's, Content's, or the admin's Tasks (tasks, ideas, team posts).
     const [tab, a, b, finSeg, storySeg] = prev.split(':');
     const inner = { finSeg: (finSeg || '').replace('~', ':'), storySeg: storySeg || '' };
-    goTab(tab, tab === 'calendar' && a ? Object.assign({ calSeg: a, readySeg: b }, inner) : tab === 'content' ? Object.assign({ contentSeg: a || 'stories' }, inner)
+    goTab(tab, tab === 'calendar' && a ? Object.assign({ calSeg: a, readySeg: b }, inner) : tab === 'content' ? Object.assign({ contentSeg: a || '', readySeg: b || 'ready' }, inner)
       : tab === 'tasks' && a ? { workSeg: a } : null, true);
     return;
   }
@@ -3425,8 +3425,8 @@ function appShell() {
       ['campaigns', 'Campaigns', 0], ['content', 'Content', (st.stories || []).filter((x) => x.mine && x.status === 'Edit').length], ['play', 'Break', 0]]
     : isStaff()
     ? [['tasks', 'Tasks', isAdmin() ? st.tasks.filter((t) => isOpen(t) && !t.cancelled && t.status === 'Pending Approval').length : 0],
-      ['content', 'Content', isAdmin() ? (st.stories || []).filter((x) => x.status === 'Sent').length : 0],
-      ['calendar', 'Calendar', isAdmin() ? draftPosts().length + missedPosts().length : 0], ['play', 'Break', 0], ['more', 'More', 0]]
+      ['content', 'Content', isAdmin() ? draftPosts().length + (st.stories || []).filter((x) => x.status === 'Sent').length : 0],
+      ['calendar', 'Calendar', isAdmin() ? missedPosts().length : 0], ['play', 'Break', 0], ['more', 'More', 0]]
     : [['tasks', 'My tasks', st.tasks.filter((t) => isOpen(t) && (t.review === 'Edit' || !t.status)).length + unreadIn((id) => st.tasks.some((t) => t.id === id))],
       ['ideas', 'Ideas', unreadIn((id) => !st.tasks.some((t) => t.id === id))], ['calendar', 'Calendar', (st.stories || []).filter((x) => x.mine && x.status === 'Edit').length], ['play', 'Break', 0]];
   const views = { tasks: isAdmin() ? workView : tasksView, ideas: ideasView, campaigns: campaignsView, content: isManager() ? managerContentView : contentView, calendar: calendarView, play: playView, more: moreView };
@@ -3469,12 +3469,14 @@ function placesFromBefore() {
   if (isManager()) return; // the manager's tabs are their own; a tab they don't have opens Tasks
   if (ui.tab === 'today') ui.tab = 'tasks';
   if (ui.tab === 'ideas') { ui.tab = 'tasks'; ui.workSeg = 'ideas'; }
-  // Social posts are back in Calendar → Ready (they were in Content for a day).
-  if (ui.tab === 'content' && ui.contentSeg === 'posts') { ui.tab = 'calendar'; ui.calSeg = 'ready'; ui.readySeg = ui.postsSeg === 'posted' ? 'posted' : ui.postsSeg === 'deleted' ? 'deleted' : 'need'; ui.contentSeg = 'stories'; }
+  // Posts are Content's first tab (Dec 2026); they were Calendar's ("ready", and before it Posted and Cancelled).
+  if (ui.tab === 'calendar' && ['ready', 'posted', 'cancelled'].indexOf(ui.calSeg) >= 0) {
+    ui.readySeg = ui.calSeg === 'posted' ? 'posted' : ui.calSeg === 'cancelled' ? 'deleted' : ui.readySeg;
+    ui.tab = 'content'; ui.contentSeg = 'posts'; ui.calSeg = 'calendar';
+  }
   if (ui.tab !== 'calendar') return;
   const moved = { blog: 'blog', external: 'external', campaigns: 'campaigns', stories: 'stories' }[ui.calSeg];
   if (moved) { ui.tab = 'content'; ui.contentSeg = moved; ui.calSeg = 'calendar'; return; }
-  if (ui.calSeg === 'posted' || ui.calSeg === 'cancelled') { ui.readySeg = ui.calSeg === 'posted' ? 'posted' : 'deleted'; ui.calSeg = 'ready'; }
 }
 
 /**
@@ -3593,7 +3595,7 @@ function searchSheet() {
     const rows = [];
     (st.calendar || []).filter((c) => socialPost(c) && hit(c.id, c.idea)).forEach((c) => rows.push(itemRow({
       onclick: () => (isAdmin() ? calSheet(c.key, null, { back: 'Back' }) : postViewSheet(c)), icon: kindIcon(c.type), title: rowTitle(firstLine(c.idea) || c.id),
-      state: where('Post · ' + (isManager() ? (c.status === 'Published' ? 'Content → Posts → Posted' : 'Content → Posts') : c.status === 'Cancelled' ? 'Calendar → Posts → Deleted' : c.status === 'Published' ? 'Calendar → Posts → Posted' : postInWork(c) ? 'back in the tasks' : c.status === 'Draft' ? 'Ready → Needs approval' : c.publishDate ? 'on the calendar' : 'Ready'),
+      state: where('Post · ' + (isManager() ? (c.status === 'Published' ? 'Content → Posts → Posted' : 'Content → Posts') : c.status === 'Cancelled' ? 'Content → Posts → Deleted' : c.status === 'Published' ? 'Content → Posts → Posted' : postInWork(c) ? 'back in the tasks' : c.status === 'Draft' ? 'Content → Posts · needs approval' : c.publishDate ? 'on the calendar' : 'Content → Posts'),
         c.status === 'Draft' && !postInWork(c) ? 'gold' : ''),
       id: c.id, who: false, when: c.publishDate ? dayShort(c.publishDate) : '' })));
     (st.finished || []).filter((w) => hit(w.id, w.name)).forEach((w) => rows.push(itemRow({
@@ -4094,9 +4096,12 @@ function taskPage(key, o) {
     ? dateField(now('deadline'), (v) => change('deadline', v), { label: 'Deadline', short: true })
     : [t.deadline ? dayShort(t.deadline) : '—', open && t.overdue && st !== 'approve' ? h('span', { class: 'due red' }, 'late') : null];
   const idea = (S.state.ideas || []).find((i) => i.id === t.id);
+  // A task made as a task (or put in the database) has no idea: nothing is shown for it. A real idea, or the post the
+  // team sent, is one tap away.
   const ideaFact = idea && idea.source !== 'Quick'
-    ? h('button', { type: 'button', class: 'flink', dir: 'auto', onclick: () => ideaPage(t.id) }, firstLine(idea.idea))
-    : h('span', { class: 'muted', style: 'font-weight:500' }, 'Made as a task');
+    ? h('div', null, h('div', { class: 'fl' }, idea.source === 'Post' ? 'Team post' : 'Idea'),
+      h('div', { class: 'fv' }, h('button', { type: 'button', class: 'flink', dir: 'auto', onclick: () => ideaPage(t.id) }, firstLine(idea.idea))))
+    : null;
   const more = t.ideaDetails || restLines(t.idea);
 
   // The files: the person doing it (and the admin) adds, takes off and orders them; everyone else views them.
@@ -4162,7 +4167,7 @@ function taskPage(key, o) {
     h('div', { class: 'fgrid' },
       h('div', null, h('div', { class: 'fl' }, 'Who'), h('div', { class: 'fv' }, personTag('assignedTo' in ed ? personName(ed.assignedTo) : t.assignee || S.me.name))),
       h('div', null, h('div', { class: 'fl' }, 'Due'), h('div', { class: 'fv' }, dueBox)),
-      h('div', null, h('div', { class: 'fl' }, 'Idea'), h('div', { class: 'fv' }, ideaFact)),
+      ideaFact,
       h('div', null, h('div', { class: 'fl' }, 'Post'), h('div', { class: 'fv' }, postFact(t)))),
     liveBox(() => checkNote(S.state.tasks.find((x) => x.key === t.key) || t)),
     // What kind of content the post is: whoever uploads picks it here (the admin and whoever made the task, at any point).
@@ -4212,7 +4217,7 @@ function taskPage(key, o) {
   const menu = canEdit || staff ? () => menuSheet(taskSheetTitle(t), [
     { label: 'History', icon: 'clock', onclick: () => historySheet(t) },
     editable ? { label: 'Edit name, person, status', icon: 'edit', onclick: editTask } : null,
-    idea && idea.source !== 'Quick' ? { label: 'Open the idea', icon: 'ideas', onclick: () => ideaPage(t.id) } : null,
+    idea && idea.source !== 'Quick' ? { label: idea.source === 'Post' ? 'Open the team post' : 'Open the idea', icon: 'ideas', onclick: () => ideaPage(t.id) } : null,
     isAdmin() && idea && !t.personal ? { label: 'Change what it is (a story, a campaign…)', icon: 'flow', onclick: () => changeDestSheet(t.id) } : null,
     !canEdit ? null : t.cancelled ? { label: 'Bring it back', icon: 'undo', onclick: () => setTaskCancelled(t, false) }
       : { label: 'Delete task', icon: 'trash', danger: true, onclick: () => ask('Delete "' + taskLabel(t) + '"? It leaves ' + who + '\'s list.', 'Delete', true).then((ok) => { if (ok) setTaskCancelled(t, true); }) }
@@ -4228,11 +4233,11 @@ function approve(btn, t) {
   const ideaTasks = S.state.tasks.filter((x) => x.id === t.id && !x.cancelled && x.key !== t.key);
   const last = ideaTasks.every((x) => x.review === 'Approved');
   const posts = t.channel !== 'Outside' && ((S.state.flows || {})[t.type] || {}).post !== false && !t.personal && t.type !== 'Blog';
-  // Its last part approved: the post waits for its own approval (the captions) in Calendar → Ready → Needs approval.
+  // Its last part approved: the post waits for its own approval (the captions) in Content → Posts.
   return instant((st) => {
     const x = st.tasks.find((k) => k.key === t.key);
     if (x) Object.assign(x, { review: 'Approved', status: 'Done', color: 'none', overdue: false });
-  }, 'task.approve', { key: t.key }, t.channel === 'Story' ? 'Approved · its story is in Content → Stories' : last ? (posts ? (isAdmin() ? 'Approved · its post is in Calendar → Posts' : 'Approved · its post now waits for ' + adminName() + '\'s OK') : 'Approved · ' + t.id + ' is done') : 'Approved')
+  }, 'task.approve', { key: t.key }, t.channel === 'Story' ? 'Approved · its story is in Content → Stories' : last ? (posts ? (isAdmin() ? 'Approved · its post is in Content → Posts' : 'Approved · its post now waits for ' + adminName() + '\'s OK') : 'Approved · ' + t.id + ' is done') : 'Approved')
     .then((d) => {
       // The post is made by now: one tap to it (its OK, its day), or to where other work went.
       const c = d && (S.state.calendar || []).find((x) => x.id === t.id && x.status === 'Draft' && livePost(x));
@@ -4810,7 +4815,7 @@ function ideasView(opts) {
     created: i.submittedAt, name: firstLine(i.idea) }; }, POST_SORTS);
   const ideas = sorted(pool.filter((i) => i.source !== 'Post' && i.execution === 'Later'));
   const posts = sorted(pool.filter(postWaiting));
-  const archived = pool.filter((i) => i.execution !== 'Later').length;
+  const archived = pool.filter((i) => i.execution !== 'Later' && i.source !== 'Post').length;
   const cols = [
     { id: 'ideas', label: 'New ideas', short: 'Ideas', c: IDEA_STAGE.decide.c, items: ideas.map(ideaCard), count: ideas.length, empty: 'No new ideas.' },
     { id: 'posts', label: staff ? 'Posts from the team' : 'Posts sent', short: 'Posts', c: 'var(--gold)', items: posts.map(ideaCard), count: posts.length,
@@ -4844,7 +4849,7 @@ function ideasArchiveSheet() {
   const f = { q: '' };
   const draw = () => {
     const q = f.q.trim().toLowerCase();
-    const items = S.state.ideas.filter((i) => !i.hidden && i.source !== 'Quick' && i.execution !== 'Later')
+    const items = S.state.ideas.filter((i) => !i.hidden && i.source !== 'Quick' && i.source !== 'Post' && i.execution !== 'Later')
       .filter((i) => !q || (i.id + ' ' + i.idea + ' ' + i.by).toLowerCase().indexOf(q) >= 0)
       .sort((a, b) => (b.decidedAt || b.updatedAt || '').localeCompare(a.decidedAt || a.updatedAt || ''));
     fill(box, list(items.map((i) => itemRow({ onclick: () => ideaPage(i.id, { back: 'Archive' }), icon: i.source === 'Post' ? kindIcon(i.type) : 'ideas',
@@ -5443,19 +5448,13 @@ function calendarView() {
   // The admin and the manager: the days, the approved posts waiting for a day, the plan (the admin's), the rhythm.
   // The team: what is going out, the blogs and the stories (what was posted is behind a button under the days).
   const segs = staff
-    ? [['ready', 'Posts', draftPosts().length], ['calendar', 'Calendar']].concat(admin ? [['plan', 'Plan']] : [], [['rhythm', 'Rhythm']])
+    ? [['calendar', 'Calendar']].concat(admin ? [['plan', 'Plan']] : [], [['rhythm', 'Rhythm']])
     : [['calendar', 'Calendar'], ['blog', 'Blog', S.me.blog ? waiting('Blog') : 0], ['stories', 'Stories', storyN]];
   const segVal = segs.some((x) => x[0] === S.ui.calSeg) || (!staff && S.ui.calSeg === 'posted') ? S.ui.calSeg : segs[0][0];
-  if (!S.ui.calSeg) S.ui.calSeg = segVal; // the first tab (Posts for the admin and the manager), so Back knows where it is
-  const go = (v) => subGo(v === 'ready' ? { calSeg: v, readySeg: 'ready' } : { calSeg: v });
-  const flt = S.ui.calFilter;
-  const types = Array.from(new Set(st.types.concat(st.calendar.map((c) => c.type).filter(Boolean))));
-  const postsSeg = ['calendar', 'ready', 'rhythm', 'posted'].indexOf(segVal) >= 0;
-  const filters = postsSeg ? h('div', { class: 'filters' },
-    segVal === 'calendar' ? selectBox([{ value: 'list', label: 'Days' }, { value: 'week', label: 'Week' }], S.ui.calMode === 'week' ? 'week' : 'list', (v) => { S.ui.calMode = v; render(); }, { label: 'View' }) : null,
-    selectBox([{ value: '', label: 'All platforms' }].concat(st.platforms.map((p) => ({ value: p, label: p }))), flt.platform, (v) => { flt.platform = v; render(); }, { label: 'Platform', on: !!flt.platform }),
-    segVal === 'rhythm' ? null : selectBox([{ value: '', label: 'All types' }].concat(types.map((x) => ({ value: x, label: x }))), flt.type, (v) => { flt.type = v; render(); }, { label: 'Type', on: !!flt.type })) : null;
-  const body = { calendar: calendarList, ready: readyView, plan: planView, rhythm: rhythmView, blog: () => finishedView('Blog'), stories: storiesView,
+  if (!S.ui.calSeg) S.ui.calSeg = segVal; // the first tab, so Back knows where it is
+  const go = (v) => subGo({ calSeg: v });
+  const filters = ['calendar', 'rhythm', 'posted'].indexOf(segVal) >= 0 ? postFilters(segVal) : null;
+  const body = { calendar: calendarList, plan: planView, rhythm: rhythmView, blog: () => finishedView('Blog'), stories: storiesView,
     posted: () => h('div', null, h('button', { type: 'button', class: 'btn ghost small', style: 'margin-bottom:10px', onclick: () => subGo({ calSeg: 'calendar' }) }, '‹ Back to the calendar'), postedList()) }[segVal] || calendarList;
   return h('div', null,
     h('div', { class: 'page-head' }, h('h1', null, 'Calendar'),
@@ -5467,9 +5466,20 @@ function calendarView() {
     !staff && segVal === 'calendar' ? h('button', { type: 'button', class: 'btn ghost block', style: 'margin-top:6px', onclick: () => subGo({ calSeg: 'posted' }) }, 'What was posted') : null);
 }
 
+/** The posts' filters: platform and type (and Days or Week on the calendar). */
+function postFilters(segVal) {
+  const st = S.state;
+  const flt = S.ui.calFilter;
+  const types = Array.from(new Set(st.types.concat(st.calendar.map((c) => c.type).filter(Boolean))));
+  return h('div', { class: 'filters' },
+    segVal === 'calendar' ? selectBox([{ value: 'list', label: 'Days' }, { value: 'week', label: 'Week' }], S.ui.calMode === 'week' ? 'week' : 'list', (v) => { S.ui.calMode = v; render(); }, { label: 'View' }) : null,
+    selectBox([{ value: '', label: 'All platforms' }].concat(st.platforms.map((p) => ({ value: p, label: p }))), flt.platform, (v) => { flt.platform = v; render(); }, { label: 'Platform', on: !!flt.platform }),
+    segVal === 'rhythm' ? null : selectBox([{ value: '', label: 'All types' }].concat(types.map((x) => ({ value: x, label: x }))), flt.type, (v) => { flt.type = v; render(); }, { label: 'Type', on: !!flt.type }));
+}
+
 /**
- * Content: what the work became when it isn't a social post. Stories, Campaigns, Blog, External: each with what waits
- * and, behind a small button, what is done. (Social posts are in Calendar → Ready.)
+ * Content: what the work became. Posts first (Dec 2026: the social posts whose media is approved), then Stories,
+ * Campaigns, Blog, External: each with what waits and, behind a small button, what is done.
  */
 function contentView() {
   const st = S.state;
@@ -5477,21 +5487,22 @@ function contentView() {
   const fin = st.finished || [];
   const waiting = (d) => fin.filter((w) => w.dest === d && !w.out).length;
   const stories = st.stories || [];
-  const segs = [['stories', 'Stories', admin ? stories.filter((x) => x.status === 'Sent').length : stories.filter((x) => x.mine && x.status === 'Edit').length],
-    ['campaigns', 'Campaigns', waiting('Campaign')], ['blog', 'Blog', waiting('Blog')], ['external', 'External', waiting('External')]];
-  const seg = segs.some((x) => x[0] === S.ui.contentSeg) ? S.ui.contentSeg : 'stories';
-  const body = { stories: storiesView, campaigns: () => finishedView('Campaign'), blog: () => finishedView('Blog'), external: () => finishedView('External') }[seg];
+  const segs = (admin ? [['posts', 'Posts', draftPosts().length]] : []).concat([['stories', 'Stories', admin ? stories.filter((x) => x.status === 'Sent').length : stories.filter((x) => x.mine && x.status === 'Edit').length],
+    ['campaigns', 'Campaigns', waiting('Campaign')], ['blog', 'Blog', waiting('Blog')], ['external', 'External', waiting('External')]]);
+  const seg = segs.some((x) => x[0] === S.ui.contentSeg) ? S.ui.contentSeg : segs[0][0];
+  if (!S.ui.contentSeg) S.ui.contentSeg = seg; // the first tab, so Back knows where it is
+  const body = { posts: () => h('div', null, postFilters('ready'), readyView()), stories: storiesView, campaigns: () => finishedView('Campaign'), blog: () => finishedView('Blog'), external: () => finishedView('External') }[seg];
   return h('div', null,
     h('div', { class: 'page-head' }, h('h1', null, 'Content'),
       // Anyone adds a story here; the admin's own needs nobody's OK.
       seg === 'stories' ? h('button', { class: 'btn primary quick', onclick: () => addStorySheet() }, '+ Story') : null),
-    h('div', { class: 'seg segscroll', 'data-scroll': 'contentsegs' }, segs.map(([v, l, n]) => h('button', { type: 'button', class: v === seg ? 'on' : '', onclick: () => { if (v !== seg) subGo({ contentSeg: v }); } },
+    h('div', { class: 'seg segscroll', 'data-scroll': 'contentsegs' }, segs.map(([v, l, n]) => h('button', { type: 'button', class: v === seg ? 'on' : '', onclick: () => { if (v !== seg) subGo(v === 'posts' ? { contentSeg: v, readySeg: 'ready' } : { contentSeg: v }); } },
       l, n ? h('span', { class: 'n' }, String(n)) : null))),
     body());
 }
 
 /**
- * Posts (Calendar's first tab, Dec 2026): every post whose media is approved and that has no day yet, whether its
+ * Posts (Content's first tab, Dec 2026): every post whose media is approved and that has no day yet, whether its
  * captions still wait for Orwah's OK or not (no "Needs approval" tab any more). Cards with the media; under each, what it
  * is waiting for or what is missing (a caption, the cover…). Open one: Approve is inside. Posted and Deleted are behind
  * their small tabs.
