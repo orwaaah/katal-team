@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<!-- A shared post (Share in the KATAL Team app): its media and captions, for whoever publishes it. No sign-in. The page
-     only reads the one post its link names; everything it shows is put in as text, never as markup. -->
+<!-- A copied link (Copy link in the KATAL Team app: a post, a task, a campaign / external / blog card or a story). In a
+     browser where someone on the team is signed in, it opens the item in the app; anyone else sees its media and text
+     here, without signing in. The page only reads the one item its link names; everything it shows is put in as text,
+     never as markup. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://drive.google.com https://*.googleusercontent.com data:; frame-src https://drive.google.com; connect-src https://gsalqgczyoekswljfemz.supabase.co; base-uri 'none'; form-action 'none'">
-<title>KATAL · Post</title>
+<title>KATAL</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <style>
   :root { --ink: #14213d; --muted: #5c677d; --line: #e3e7ee; --bg: #f5f7fa; --card: #fff; --navy: #1d3557; --gold: #b08d57; }
@@ -41,11 +43,12 @@
   .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+  footer a { color: var(--navy); font-weight: 600; }
 </style>
 </head>
 <body>
 <header><div class="brand">KATAL PROPERTY</div><h1 id="name">Loading…</h1><div class="id" id="pid"></div></header>
-<main id="main"><div class="note">Loading the post…</div></main>
+<main id="main"><div class="note">Loading…</div></main>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (function () {
@@ -54,6 +57,13 @@
   var API = 'https://gsalqgczyoekswljfemz.supabase.co/functions/v1/' + (TEST ? 'api-test' : 'api');
   var token = (location.hash || '').replace(/^#/, '');
   var main = document.getElementById('main');
+  // The app on this site (the test version is one folder down), opened on this item.
+  var APP = (TEST ? 'test/' : './') + '#s=' + token;
+  /** Someone on the team signed in here ("Stay logged in"): the app opens it. ?view=1: the app sent it back here (not theirs to see). */
+  function signedIn() {
+    try { return !!localStorage.getItem(TEST ? 'katal.test.token' : 'sb-gsalqgczyoekswljfemz-auth-token'); } catch (e) { return false; }
+  }
+  if (/^[a-f0-9]{64}$/.test(token) && !/[?&]view=1\b/.test(location.search) && signedIn()) { location.replace(APP); return; }
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -81,7 +91,7 @@
     }
   }
   function fail(text) {
-    document.getElementById('name').textContent = 'KATAL · Post';
+    document.getElementById('name').textContent = 'KATAL';
     main.textContent = '';
     main.appendChild(el('div', { class: 'note', text: text }));
   }
@@ -93,6 +103,8 @@
   function safeUrl(u) { return /^https:\/\//.test(String(u || '')) ? String(u) : ''; }
 
   function mediaTile(u, i, video, label) {
+    // A story's videos are marked "#video" (its pictures aren't).
+    if (/#video$/.test(u)) { video = true; u = u.replace(/#video$/, ''); }
     var id = driveId(u);
     var link = safeUrl(u);
     var view = id
@@ -105,16 +117,18 @@
       link ? el('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener noreferrer', text: 'Open' }) : null])]);
   }
 
+  var WHAT = { post: 'post', task: 'task', story: 'story' };
   function show(p) {
+    var what = p.kind === 'work' ? ({ Campaign: 'campaign', Blog: 'blog' }[p.type] || 'item') : WHAT[p.kind] || 'post';
     document.title = 'KATAL · ' + p.name;
     document.getElementById('name').textContent = p.name;
-    document.getElementById('pid').textContent = p.id + (p.type ? ' · ' + p.type : '');
+    document.getElementById('pid').textContent = p.id + (p.type && p.type !== 'Story' ? ' · ' + p.type : '');
     main.textContent = '';
     var files = (p.files || []).filter(safeUrl);
-    var video = p.type === 'Video';
+    var video = p.media ? p.media === 'video' : p.type === 'Video';
     main.appendChild(el('h2', { text: files.length > 1 ? 'Media · ' + files.length + ' files, in order' : 'Media' }));
     if (files.length) main.appendChild(el('div', { class: 'media' }, files.map(function (u, i) {
-      return mediaTile(u, i, video, files.length > 1 ? String(i + 1) + ' of ' + files.length : (video ? 'Video' : 'Image'));
+      return mediaTile(u, i, video, files.length > 1 ? String(i + 1) + ' of ' + files.length : (video || /#video$/.test(u) ? 'Video' : 'Image'));
     })));
     else main.appendChild(el('div', { class: 'cap', text: 'No media yet.' }));
     if (safeUrl(p.cover)) {
@@ -125,9 +139,12 @@
     var all = caps.map(function (c) {
       return '— ' + c.platform + ' —\n' + c.parts.map(function (x) { return (c.parts.length > 1 ? x.label + ':\n' : '') + x.text; }).join('\n\n');
     }).join('\n\n');
-    main.appendChild(el('h2', {}, [el('span', { text: 'Captions' }), el('span', { class: 'sp' }),
-      caps.length ? el('button', { class: 'btn primary', type: 'button', text: 'Copy all', onclick: function () { copy(all); } }) : null]));
-    if (!caps.length) main.appendChild(el('div', { class: 'cap', text: 'No caption yet.' }));
+    // A story has no text; anything else says when it has none yet.
+    if (what !== 'story') {
+      main.appendChild(el('h2', {}, [el('span', { text: caps.length > 1 ? 'Captions' : 'Caption' }), el('span', { class: 'sp' }),
+        caps.length > 1 ? el('button', { class: 'btn primary', type: 'button', text: 'Copy all', onclick: function () { copy(all); } }) : null]));
+      if (!caps.length) main.appendChild(el('div', { class: 'cap', text: 'No caption yet.' }));
+    }
     caps.forEach(function (c) {
       main.appendChild(el('div', { class: 'cap' }, [el('div', { class: 'pf' }, [el('span', { text: c.platform })])].concat(c.parts.map(function (x) {
         return el('div', { class: 'part' }, [
@@ -136,14 +153,15 @@
           el('div', { class: 'txt', dir: 'auto', text: x.text })]);
       }))));
     });
-    main.appendChild(el('footer', { text: 'Shared from the KATAL Team app. Only this post is on this page.' }));
+    main.appendChild(el('footer', {}, [el('div', { text: 'Shared from the KATAL Team app. Only this ' + what + ' is on this page.' }),
+      el('div', { style: 'margin-top:6px' }, [el('a', { href: APP, text: 'On the team? Open it in the app' })])]));
   }
 
   if (!/^[a-f0-9]{64}$/.test(token)) { fail('This link is not complete. Ask for it again.'); return; }
   fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', 'x-region': 'ap-south-1' }, body: JSON.stringify({ action: 'share.view', payload: { token: token } }) })
     .then(function (r) { return r.json(); })
     .then(function (res) { if (res && res.ok) show(res.data); else fail((res && res.error) || 'This link doesn\'t work any more.'); })
-    .catch(function () { fail('Couldn\'t load the post. Check the connection and try again.'); });
+    .catch(function () { fail('Couldn\'t load it. Check the connection and try again.'); });
 })();
 </script>
 </body>

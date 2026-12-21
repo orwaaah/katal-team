@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KATAL">
 <meta name="format-detection" content="telephone=no">
-<script>window.KATAL_PWA = true; window.KATAL_VERSION = '2ff45037d8e5';</script>
+<script>window.KATAL_PWA = true; window.KATAL_VERSION = '359f5845483f';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1273,6 +1273,7 @@ function enterApp(st) {
   render();
   listen();
   if (!S.chat.loaded) chatFetch();
+  openShared();
 }
 
 /* Live updates: the server changes one "version" row on every save; Supabase Realtime tells us. */
@@ -1351,7 +1352,7 @@ async function boot() {
   try {
     const { data } = await sb.auth.getSession();
     if (data && data.session) {
-      try { await loadState(); reopenPage(); return; }
+      try { await loadState(); reopenPage(); openShared(); return; }
       catch (e) {
         if (e.code === 'PWCHANGE') {
           try { S.me = (await call('me')).me; } catch (e2) { /* ignore */ }
@@ -1539,6 +1540,7 @@ function toast(msg, isErr, undo, go) {
  *   opts.dirty:   () => true while it has changes that aren't saved
  *   opts.back:    the back button's word ("Tasks")   opts.menu: () => opens its ⋯ menu   opts.cls: extra class
  *   opts.head:    a button next to the ✕ (a sheet, not a page)
+ *   opts.link:    { kind, key }: the item's Copy link button at the top (post, task, card, story)
  */
 S.sheets = [];
 function topSheet() { return S.sheets[S.sheets.length - 1] || null; }
@@ -1548,12 +1550,15 @@ function openSheet(title, body, footer, opts) {
   const cur = topSheet();
   const replacing = opts.replace && cur;
   const keepY = replacing ? (cur.sheet.querySelector('.sheet-body') || {}).scrollTop || 0 : 0;
+  const link = opts.link ? h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Copy link', title: 'Copy link', 'data-nodirty': '1',
+    onclick: (e) => copyLink(opts.link.kind, opts.link.key, e.currentTarget) }, icon('link')) : null;
   const head = opts.page
     ? h('div', { class: 'pbar-top' },
       h('button', { type: 'button', class: 'back', onclick: () => requestClose() }, icon('back'), opts.back || 'Back'),
       h('div', { class: 'ttl' }, title),
-      opts.menu ? h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'More', onclick: opts.menu }, icon('more')) : h('span', { style: 'width:40px' }))
-    : h('div', { class: 'sheet-head' }, h('h2', null, title), opts.head || null,
+      link,
+      opts.menu ? h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'More', onclick: opts.menu }, icon('more')) : link ? null : h('span', { style: 'width:40px' }))
+    : h('div', { class: 'sheet-head' }, h('h2', null, title), opts.head || null, link,
       h('button', { class: 'icon-btn', 'aria-label': 'Close', onclick: () => requestClose() }, '✕'));
   const grab = opts.page ? null : h('div', { class: 'grab', 'aria-hidden': 'true' });
   const sheet = h('div', { class: 'sheet' + (opts.page ? ' page' : '') + (opts.cls ? ' ' + opts.cls : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' },
@@ -2765,7 +2770,7 @@ function previewSheet(url, ctx) {
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
   };
   draw(ctx.focus || null);
-  const entry = openSheet((id ? id + ' · ' : '') + (ctx.video ? 'Video' : files ? 'Images' : 'File'), box, null, { cls: 'preview' });
+  const entry = openSheet(ctx.title || (id ? id + ' · ' : '') + (ctx.video ? 'Video' : files ? 'Images' : 'File'), box, null, { cls: 'preview', link: ctx.link || null });
   if (files) document.addEventListener('keydown', keys);
   requestAnimationFrame(() => { const v = box.querySelector('.pv-frame'); if (v) { const img = v.querySelector('img'); if (img && img.complete) fitPreviewImg(v, img); } });
 }
@@ -4170,6 +4175,7 @@ function taskPage(key, o) {
       h('div', null, h('div', { class: 'fl' }, 'Due'), h('div', { class: 'fv' }, dueBox)),
       ideaFact,
       h('div', null, h('div', { class: 'fl' }, 'Post'), h('div', { class: 'fv' }, postFact(t)))),
+    !t.cancelled && t.linkRole !== 'Cover' && coverButton(t.id, t.type) ? h('div', { class: 'row', style: 'margin-top:10px' }, coverButton(t.id, t.type)) : null,
     liveBox(() => checkNote(S.state.tasks.find((x) => x.key === t.key) || t)),
     // What kind of content the post is: whoever uploads picks it here (the admin and whoever made the task, at any point).
     takesCt(t) && !t.cancelled && ctCan(t) ? h('div', { class: 'pcard' }, field('Content type', ctSelect(t), 'What kind of post this is. It shows on its card, up to the post.')) : null,
@@ -4223,7 +4229,8 @@ function taskPage(key, o) {
     !canEdit ? null : t.cancelled ? { label: 'Bring it back', icon: 'undo', onclick: () => setTaskCancelled(t, false) }
       : { label: 'Delete task', icon: 'trash', danger: true, onclick: () => ask('Delete "' + taskLabel(t) + '"? It leaves ' + who + '\'s list.', 'Delete', true).then((ok) => { if (ok) setTaskCancelled(t, true); }) }
   ]) : null;
-  page = openSheet(t.id + ' · ' + (p.part || t.type || 'Task'), body, foot, { page: true, back: o.back || 'Back', replace: o.replace, rebuild: reopen, dirty: () => dirty, menu, reopen: { k: 'task', key }, discard: () => { delete S.drafts[t.key]; } });
+  page = openSheet(t.id + ' · ' + (p.part || t.type || 'Task'), body, foot, { page: true, back: o.back || 'Back', replace: o.replace, rebuild: reopen, dirty: () => dirty, menu, reopen: { k: 'task', key }, discard: () => { delete S.drafts[t.key]; },
+    link: t.cancelled ? null : { kind: 'task', key: t.key } });
   drawFoot();
 }
 function personName(id) { const u = (S.state.users || S.state.people || []).find((x) => x.id === id); return u ? u.name : ''; }
@@ -5412,12 +5419,13 @@ function postViewSheet(c) {
     h('div', { class: 'info' },
       h('div', { class: 'info-top' }, h('h3', { dir: 'auto' }, c.idea)),
       h('div', { class: 'info-line' }, calBadge(c.status), ctTag(c), h('span', { class: 'small muted' }, dots(c.type, c.publishDate ? dayLong(c.publishDate) : 'No date yet'))),
-      on.length ? h('div', { class: 'info-line pfs' }, on.map((p) => h('span', { class: 'pfpill' }, pfIcon(p, 13), p))) : null),
+      on.length ? h('div', { class: 'info-line pfs' }, on.map((p) => h('span', { class: 'pfpill' }, pfIcon(p, 13), p))) : null,
+      c.status !== 'Cancelled' && coverButton(c.id, c.type) ? h('div', { class: 'info-line' }, coverButton(c.id, c.type)) : null),
     h('div', { class: 'related' },
       h('div', { class: 'r' }, h('b', { style: 'min-width:70px' }, l.media), h('div', { class: 'files grow' }, mediaOf(c) || h('span', { class: 'faint' }, '—'))),
       h('div', { class: 'r' }, h('b', { style: 'min-width:70px' }, l.cover), h('div', { class: 'files grow' }, fileLink(c.coverLink, { id: c.id }) || h('span', { class: 'faint' }, '—')))),
     isStaff() ? captionsBox(c, null) : null, // the team sees what goes out and when, not the captions
-    commentsBox(c.id, { video: c.type === 'Video' })), editFoot(null));
+    commentsBox(c.id, { video: c.type === 'Video' })), editFoot(null), { link: c.status !== 'Cancelled' ? { kind: 'post', key: c.key } : null });
 }
 
 function postedList() {
@@ -5528,7 +5536,7 @@ function readyView() {
       tab('ready', 'To post'), minor('posted', 'Posted'), minor('deleted', 'Deleted'),
       h('span', { class: 'sp' }), sortBox(sub === 'ready' ? 'posts' : sub, POST_SORTS)),
     sub === 'posted' || sub === 'deleted' ? listSearch(sub, sub === 'posted' ? 'Search posted posts…' : 'Search deleted posts…') : null,
-    sub === 'ready' && items.length ? hint('Open one to approve its captions, give it a day or share it.') : null,
+    sub === 'ready' && items.length ? hint('Open one to approve its captions, give it a day or copy its link.') : null,
     items.length ? h('div', { class: 'fcards pcards' }, items.map((c) => postCard(c))) : h('div', { class: 'empty' }, empty));
 }
 
@@ -5561,8 +5569,7 @@ function postCard(c) {
   return h('div', { class: 'fcard pc', role: 'button', tabindex: 0, 'data-id': c.id, onclick: (e) => { if (!selecting(e) && !e.target.closest('button, a')) open(); },
     onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open(); } },
     h('div', { class: 'fc-top' }, h('span', { class: 'kind', 'aria-hidden': 'true' }, icon(kindIcon(c.type))), h('span', { class: 'm-id' }, c.id),
-      on.length ? h('span', { class: 'pfs' }, on.map((p) => pfIcon(p, 12))) : null, h('span', { class: 'sp' }), commentMark(c.id),
-      isAdmin() && c.status !== 'Cancelled' ? h('button', { type: 'button', class: 'btn tiny', 'aria-label': 'Share ' + c.id, onclick: (e) => { e.stopPropagation(); sharePost(e.currentTarget, c); } }, icon('share'), 'Share') : null),
+      on.length ? h('span', { class: 'pfs' }, on.map((p) => pfIcon(p, 12))) : null, h('span', { class: 'sp' }), commentMark(c.id)),
     h('div', { class: 'fc-t', dir: 'auto' }, firstLine(c.idea) || c.id),
     h('div', { class: 'fc-media' }, drive.length ? drive.slice(0, 4).map((u, i) => h('button', { type: 'button', class: 'tile', 'aria-label': video ? 'Play the video' : 'View file ' + (i + 1),
       onclick: (e) => { e.stopPropagation(); previewSheet(u, Object.assign({ id: c.id, video }, drive.length > 1 ? { files: drive, index: i } : {})); } },
@@ -5574,52 +5581,96 @@ function postCard(c) {
 }
 
 /*
- * Share (Dec 2026): one tap sends the post to whoever publishes it: a link to a page with all its media and every
- * caption (no app, no sign-in; the page can only read this post), and the captions themselves in the message.
+ * Copy link (Dec 2026): every post, task, card (campaign, external, blog) and story has one link, copied from inside it
+ * (the link at the top). Opened in a browser where someone on the team is signed in and can see it, it opens in the
+ * app; anyone else gets a page with only its media and its text (no app, no sign-in).
  */
 const SHARE_PAGE = 'https://orwaaah.github.io/katal-team/share.html';
 function shareLink(token) { return SHARE_PAGE + (CFG.test ? '?test=1' : '') + '#' + token; }
-/** The message: the post's name, its link, then each platform's caption (its parts named when it has several). */
-function shareText(c, url) {
-  const on = Object.keys(c.platforms || {}).filter((p) => c.platforms[p]);
-  const caps = c.captions || {};
-  const styles = (S.state.settings && S.state.settings.captionStyles) || {};
-  const blocks = [];
-  on.forEach((p) => {
-    const x = caps[p] || {};
-    const fmt = CAP_FIELDS[(styles[p] || {}).format] ? styles[p].format : CAP_FIELDS[p.toLowerCase()] ? p.toLowerCase() : 'instagram';
-    const parts = CAP_FIELDS[fmt].filter((f) => !f.options).map((f) => [f.label, String(Array.isArray(x[f.k]) ? x[f.k].join(' ') : x[f.k] || '').trim()]).filter((y) => y[1]);
-    if (parts.length) blocks.push('— ' + p + ' —\n' + parts.map(([l, t]) => (parts.length > 1 ? l + ':\n' : '') + t).join('\n\n'));
+const SHARE_LISTS = { post: ['calendar', 'key'], task: ['tasks', 'key'], work: ['finished', 'id'], story: ['stories', 'key'] };
+function shareItem(kind, key) { const l = SHARE_LISTS[kind]; return l ? (S.state[l[0]] || []).find((x) => x[l[1]] === key) || null : null; }
+async function copyLink(kind, key, btn) {
+  const it = shareItem(kind, key);
+  if (it && it.share) { copyText(shareLink(it.share), 'Link copied'); return; }
+  // Its first copy: the link is made now. Safari only copies in the tap itself, so it goes in as soon as it arrives.
+  if (btn) { if (btn.disabled) return; btn.disabled = true; btn.classList.add('busy'); }
+  const got = call('share.link', { kind, key }).then((d) => {
+    const x = shareItem(kind, key);
+    if (x) x.share = d.token;
+    return shareLink(d.token);
   });
-  if (!blocks.length) {
-    const one = (c.caption || '').trim() || ((S.state.tasks || []).find((t) => t.id === c.id && !t.cancelled && (t.draftCaption || '').trim()) || {}).draftCaption || '';
-    if (one.trim()) blocks.push(one.trim());
-  }
-  return [firstLine(c.idea) || c.id, 'Media & captions: ' + url].concat(blocks).join('\n\n');
-}
-async function sharePost(btn, c) {
-  let token = c.share;
-  if (!token) {
-    if (btn) btn.classList.add('busy');
+  let wrote = null;
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      wrote = navigator.clipboard.write([new ClipboardItem({ 'text/plain': got.then((u) => new Blob([u], { type: 'text/plain' })) })]);
+      wrote.catch(() => {});
+    }
+  } catch (e) { wrote = null; }
+  try {
+    const url = await got;
     try {
-      token = (await call('post.share', { key: c.key })).token;
-      const x = (S.state.calendar || []).find((k) => k.key === c.key);
-      if (x) x.share = token;
-      c.share = token;
-    } catch (e) { handleErr(e); return; } finally { if (btn) btn.classList.remove('busy'); }
-  }
-  const text = shareText(c, shareLink(token));
-  const title = firstLine(c.idea) || c.id;
-  if (navigator.share) {
-    try { await navigator.share({ title, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-    // The phone wants a fresh tap after the link was made: one more, here.
-    openSheet('Share ' + c.id, h('div', null,
-      h('p', { class: 'muted small', style: 'margin-top:0' }, 'The link is ready. Anyone with it sees this post\'s media and captions, nothing else.'),
-      h('button', { type: 'button', class: 'btn primary block', onclick: () => { navigator.share({ title, text }).then(() => closeSheet()).catch(() => {}); } }, icon('share'), 'Share'),
-      h('button', { type: 'button', class: 'btn block', style: 'margin-top:8px', onclick: () => copyText(text) }, 'Copy the message')));
-    return;
-  }
-  copyText(text);
+      if (!wrote) throw new Error('no');
+      await wrote;
+      toast('Link copied');
+    } catch (e) {
+      // This browser wants a fresh tap: the link is ready, one more tap copies it.
+      navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url).then(() => toast('Link copied'), () => linkSheet(url)) : linkSheet(url);
+    }
+  } catch (e) { handleErr(e); } finally { if (btn) { btn.disabled = false; btn.classList.remove('busy'); } }
+}
+function linkSheet(url) {
+  openSheet('Copy link', h('div', null,
+    h('p', { class: 'muted small', style: 'margin-top:0' }, 'On the team, it opens in the app. Anyone else sees only its media and text.'),
+    h('div', { class: 'copybox', dir: 'ltr' }, url),
+    h('button', { type: 'button', class: 'btn primary block', style: 'margin-top:12px', onclick: () => { copyText(url, 'Link copied'); closeSheet(); } }, icon('link'), 'Copy link')));
+}
+/* A copied link opened here (share.html sends a signed-in browser to "#s=<link>"): its item opens once the app is in. */
+(function () {
+  const m = /^#s=([a-f0-9]{64})$/.exec(location.hash || '');
+  if (!m) return;
+  S.openToken = m[1];
+  try { sessionStorage.setItem('katal.open', m[1]); } catch (e) { /* kept in memory */ }
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* not allowed here */ }
+})();
+function openShared() {
+  let token = S.openToken;
+  try { token = sessionStorage.getItem('katal.open') || token; } catch (e) { /* in memory */ }
+  if (!token || S.screen !== 'app' || !S.state) return;
+  S.openToken = null;
+  try { sessionStorage.removeItem('katal.open'); } catch (e) { /* in memory */ }
+  const find = (list) => (S.state[list] || []).find((x) => x.share === token);
+  let x;
+  if ((x = find('tasks'))) taskPage(x.key);
+  else if ((x = find('calendar'))) { if (isAdmin()) calSheet(x.key); else postViewSheet(x); }
+  else if ((x = find('finished'))) workPage(x.id);
+  else if ((x = find('stories'))) storyPreview(x);
+  // Not something this person sees in the app: the page anyone gets.
+  else location.replace(SHARE_PAGE + '?view=1' + (CFG.test ? '&test=1' : '') + '#' + token);
+}
+
+/*
+ * A video's cover at any point (Dec 2026): the admin or a manager sends its cover task (Video Cover → Nisreen) from the
+ * video's task or its post, on a day they pick. Not while the video has one.
+ */
+function coverButton(id, type) {
+  const tpl = ((S.state.covers || {}).Video || [])[0];
+  if (!tpl || !isStaff() || S.viewAs || type !== 'Video') return null;
+  const tasks = (S.state.tasks || []).filter((t) => t.id === id && !t.cancelled);
+  if (tasks.some((t) => t.linkRole === 'Cover' || t.personal)) return null;
+  return h('button', { type: 'button', class: 'btn small', 'data-nodirty': '1', onclick: () => coverTaskSheet(id) }, icon('plus'), tpl.task + ' → ' + tpl.name);
+}
+function coverTaskSheet(id) {
+  const tpl = S.state.covers.Video[0];
+  const f = { deadline: '' };
+  const send = h('button', { class: 'btn primary' }, 'Send to ' + tpl.name);
+  send.onclick = () => {
+    if (!f.deadline) { toast('Pick its deadline.', true); return; }
+    run(send, 'task.cover', { id, deadline: f.deadline }, tpl.task + ' sent to ' + tpl.name + ' ✓');
+  };
+  openSheet(tpl.task + ' · ' + id, h('div', null,
+    h('p', { class: 'muted small', style: 'margin-top:0' }, tpl.name + ' gets the cover of ' + id + ' as a task, with the video\'s brief. Once it\'s approved, it goes on the post.'),
+    field('Deadline', dateField('', (v) => { f.deadline = v; }, { label: 'Deadline' }))),
+  [h('button', { class: 'btn', onclick: () => requestClose() }, 'Cancel'), send]);
 }
 
 /*
@@ -5864,7 +5915,7 @@ function workPage(id, o) {
     isStaff() && tasks.length ? [h('div', { class: 'psec' }, h('h2', null, 'The work')), list(tasks.map((t) => itemRow({ onclick: () => taskPage(t.key, { back: w.id }),
       icon: kindIcon(t.type, t.linkRole), title: rowTitle(taskParts(t).part || t.task), state: statusBadge(t), who: t.assignee || '', when: t.deadline ? fmtShort(t.deadline) : '' })))] : null,
     h('div', { class: 'pcard' }, commentsBox(w.id, { video: isVideoKind(w), title: false })));
-  openSheet(w.id + ' · ' + destLabel(w.dest), body, null, { page: true, back: o.back || 'Back', replace: o.replace, rebuild: () => workPage(id, { replace: true, back: o.back }) });
+  openSheet(w.id + ' · ' + destLabel(w.dest), body, null, { page: true, back: o.back || 'Back', replace: o.replace, rebuild: () => workPage(id, { replace: true, back: o.back }), link: { kind: 'work', key: w.id } });
 }
 /** A campaign's own text: a big box the admin writes in (the ad's copy, notes). Kept with it; no approval, nothing written by Auto. */
 function workTextBox(w, admin) {
@@ -6029,8 +6080,7 @@ function storyCard(s) {
   if (s.mine && s.status === 'Sent') acts.push(act('↩ Recall', '', () => ask('Recall ' + s.code + '? ' + adminName() + ' won\'t see it until you send it again.', 'Recall').then((ok) => { if (ok) set('Draft', 'story.recall', {}, 'Recalled'); })));
   if (s.mine && (s.status === 'Draft' || s.status === 'Edit')) acts.push(act(s.status === 'Edit' ? 'Change & send' : 'Send', 'primary', () => addStorySheet(s)));
   return h('div', { class: 'scard' },
-    h('button', { type: 'button', class: 'sc-media', 'aria-label': 'Open ' + s.code,
-      onclick: () => previewSheet(first.replace(/#video$/, ''), { video, files: s.files.length > 1 ? s.files.map((u) => u.replace(/#video$/, '')) : null }) },
+    h('button', { type: 'button', class: 'sc-media', 'aria-label': 'Open ' + s.code, onclick: () => storyPreview(s) },
       fid ? h('img', { src: CFG.driveWeb + '/thumbnail?id=' + fid + '&sz=w400', alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }) : h('span', { class: 'lnk' }, 'Open ↗'),
       video ? h('span', { class: 'play' }, icon('play')) : null,
       s.files.length > 1 ? h('span', { class: 'sc-n' }, String(s.files.length)) : null),
@@ -6038,6 +6088,12 @@ function storyCard(s) {
     s.status === 'Edit' && s.note ? h('div', { class: 'sc-note', dir: 'auto' }, '↩ ' + s.note) : null,
     storyCheck(s),
     acts.length ? h('div', { class: 'sc-acts' }, acts) : null);
+}
+/** A story, open: its media (one after the other), with its link at the top. */
+function storyPreview(s) {
+  const first = s.files[0] || '';
+  previewSheet(first.replace(/#video$/, ''), { video: /#video$/.test(first), files: s.files.length > 1 ? s.files.map((u) => u.replace(/#video$/, '')) : null,
+    title: 'Story ' + s.code, link: { kind: 'story', key: s.key } });
 }
 /** Orwah sends a story back: one line on what to change. */
 function storyNoteSheet(s) {
@@ -6654,7 +6710,7 @@ function calSheet(key, ideaId, o) {
   const body = h('div', null,
     c ? [h('div', { class: 'pk' }, icon(kindIcon(c.type)), dots(c.type, c.id)), h('h1', { class: 'ptitle', dir: 'auto', style: 'margin-bottom:12px' }, firstLine(c.idea) || c.id),
       h('div', { class: 'ptags', style: 'margin:-2px 0 12px' }, postStateTag(c), coverMissing(c) ? h('span', { class: 'st orange' }, coverMissing(c)) : null,
-        c.status !== 'Cancelled' ? h('button', { type: 'button', class: 'btn small', 'data-nodirty': '1', onclick: (e) => sharePost(e.currentTarget, S.state.calendar.find((x) => x.key === c.key) || c) }, icon('share'), 'Share') : null)] : ideaSel,
+        c.status !== 'Cancelled' ? coverButton(c.id, c.type) : null)] : ideaSel,
     ready,
     state,
     slotsBox,
@@ -6682,7 +6738,8 @@ function calSheet(key, ideaId, o) {
   };
   const del = c && c.status !== 'Cancelled' ? () => ask('Delete ' + c.id + ' "' + firstLine(c.idea || '').slice(0, 40) + '"? It goes to Posts → Deleted (you can bring it back).', 'Delete', true).then((ok) => { if (ok) calMove(c, 'cancel'); }) : null;
   openSheet(c ? c.id + ' · Post' : 'New post', body, editFoot(onSave, del, { deleteLabel: 'Delete post', dirty: !c }),
-    c ? { page: true, back: o.back || 'Back', replace: o.replace, rebuild: () => calSheet(key, null, { replace: true, back: o.back }), reopen: { k: 'post', key } } : {});
+    c ? { page: true, back: o.back || 'Back', replace: o.replace, rebuild: () => calSheet(key, null, { replace: true, back: o.back }), reopen: { k: 'post', key },
+      link: c.status !== 'Cancelled' ? { kind: 'post', key } : null } : {});
   if (!c && f.id) usual(); // opened from an idea: its type's platforms (once open, so its caption boxes follow)
 }
 
@@ -6934,16 +6991,16 @@ function showTemps(temps, title) {
   h('button', { class: 'btn primary', onclick: closeSheet }, 'Done'));
 }
 
-function copyText(s) {
+function copyText(s, msg) {
   const fallback = () => {
     const t = h('textarea', { style: 'position:fixed;opacity:0' });
     t.value = s;
     document.body.append(t);
     t.select();
-    try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Select the text and copy it.', true); }
+    try { document.execCommand('copy'); toast(msg || 'Copied'); } catch (e) { toast('Select the text and copy it.', true); }
     t.remove();
   };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(() => toast('Copied'), fallback);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(() => toast(msg || 'Copied'), fallback);
   else fallback();
 }
 
