@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KATAL">
 <meta name="format-detection" content="telephone=no">
-<script>window.KATAL_PWA = false; window.KATAL_CONFIG = { fn: 'api-test', schema: 'test', test: true, storageKey: 'katal-test-auth' }; window.KATAL_VERSION = 'test-27ca9a118045';</script>
+<script>window.KATAL_PWA = false; window.KATAL_CONFIG = { fn: 'api-test', schema: 'test', test: true, storageKey: 'katal-test-auth' }; window.KATAL_VERSION = 'test-0e55ec181a6d';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +105,11 @@ h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 650; letter-spacing: -.0
 .top-new { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .top-new:hover { background: rgba(255,255,255,.2); }
 .top-new svg { width: 14px; height: 14px; }
-@media (max-width: 560px) { .topbar.has-new .brandmark .sep, .topbar.has-new .brandmark .team, .topbar.has-new .brandmark .testtag { display: none; } .topbar.has-new { gap: 8px; } .top-new { padding: 0 10px 0 7px; } }
+@media (max-width: 560px) { .topbar.has-new .brandmark .sep, .topbar.has-new .brandmark .team, .topbar.has-new .brandmark .testtag { display: none; } .topbar.has-new { gap: 8px; } .top-new { padding: 0 10px 0 7px; } .topbar.has-new .me-btn .nm { display: none; } .topbar.has-new .me-btn { padding-left: 0; } .topbar.has-new .brandmark img { width: 100%; max-width: 68px; height: auto; } }
+@media (max-width: 480px) { .topbar.has-new { gap: 6px; } .topbar.has-new .find-btn, .topbar.has-new .chat-btn { width: 32px; height: 32px; } .topbar.has-new .find-btn svg { width: 17px; height: 17px; } .topbar.has-new .top-new { padding: 0 9px 0 6px; font-size: 12.5px; gap: 4px; } }
+@media (max-width: 420px) { .topbar.has-new { gap: 4px; } .topbar.has-new .top-new { padding: 0 8px 0 5px; } }
+@media (max-width: 389px) { .topbar.has-new .top-new svg { display: none; } .topbar.has-new .top-new { padding: 0 9px; } }
+@media (max-width: 350px) { .topbar.has-new { gap: 3px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); } .topbar.has-new .find-btn, .topbar.has-new .chat-btn { width: 30px; height: 30px; } .topbar.has-new .top-new { padding: 0 8px; } }
 .chat-btn .dot { position: absolute; top: -3px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; line-height: 1; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--brand); }
 .topbar.as .chat-btn .dot { box-shadow: 0 0 0 2px #3a2f1c; }
 .asbar { display: flex; align-items: center; gap: 10px; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); background: var(--gold-soft); color: var(--gold-ink); font-size: 13px; }
@@ -287,6 +291,9 @@ h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 650; letter-spacing: -.0
 .fedit .tile .tmove button { width: 24px; height: 22px; border-radius: 6px; border: 0; background: rgba(20,19,17,.66); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
 .fedit .tile .tmove button:disabled { opacity: .3; cursor: default; }
 .fedit .tile .n { left: 5px; top: 5px; right: auto; bottom: auto; }
+.fedit .tile .tpick { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: rgba(20,19,17,.35); color: #fff; display: grid; place-items: center; font-size: 12px; pointer-events: none; }
+.fedit .tile.picked { outline: 3px solid var(--gold); outline-offset: -3px; }
+.fedit .tile.picked .tpick { background: var(--gold); border-color: var(--gold); }
 .tile .n { position: absolute; right: 5px; bottom: 5px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; border-radius: 6px; padding: 0 5px; }
 .lrow .main-col { flex: 1; min-width: 0; }
 .lrow .t { font-weight: 550; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -350,6 +357,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 650; letter-spacing: -.0
 .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .files { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .fchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; min-height: 32px; padding: 0 10px; font-size: 13px; cursor: pointer; text-decoration: none; color: var(--ink); }
+.fchip.danger { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
 .fchip.add { color: var(--gold-ink); border-style: dashed; }
 .fchip svg { width: 15px; height: 15px; flex: none; }
 details.more { margin: 6px 0 12px; }
@@ -1005,6 +1013,12 @@ body.dragging-now, body.dragging-now * { cursor: grabbing !important; user-selec
 .fc-x { font-size: 13px; line-height: 1.4; color: var(--muted); height: 36.4px; margin-top: 8px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .fcard.same .fc-foot { margin-top: auto; align-items: center; min-height: 34px; }
 .fcard[role=button] { cursor: pointer; }
+/* Posts (Calendar's first tab): a card per post, its media, and under it what it waits for or misses. */
+.fcard.pc { display: flex; flex-direction: column; gap: 8px; }
+.fcard.pc .fc-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fcard.pc .fc-top .btn.tiny { gap: 4px; }
+.fcard.pc .fc-st { display: flex; flex-wrap: wrap; gap: 4px; }
+.subtabs .sp { flex: 1; }
 /* Stories: just the media and its sign. */
 .scards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .scard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
@@ -1041,7 +1055,7 @@ const S = {
     tab: '', memberTab: 'active', ideaScope: 'all', taskFilter: 'active', person: '', q: '',
     ideaFilter: 'Later', ideaSource: 'Idea', ideaType: '', ideaQ: '', calMode: 'list', weekStart: '', showPast: false,
     more: 'team', expanded: {}, open: {}, log: null, calView: 'upcoming', calFilter: { platform: '', type: '' },
-    calSeg: 'calendar', ideaView: 'Later', capTab: {}, search: ''
+    calSeg: '', ideaView: 'Later', capTab: {}, search: ''
   },
   chat: { messages: [], pulse: '', unread: 0, canClear: false, draft: '', loaded: false } // the team chat (chatReset)
 };
@@ -1458,6 +1472,7 @@ const ICONS = {
   calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  building: '<path d="M4 21V6.5L12 3v18M12 8.5l8 3V21M2.5 21h19M7 8v.01M7 11.5v.01M7 15v.01M15.5 14.5v.01M15.5 17.5v.01"/>',
   upload: '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -1481,7 +1496,8 @@ const ICONS = {
   flow: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a3 3 0 0 1 3 3v6.5M6 8.5V18h9.5"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   chat: '<path d="M4.5 4.5h10a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3h-1A1.5 1.5 0 0 1 3 12.5V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M16 8.5h3.5A1.5 1.5 0 0 1 21 10v6.5a1.5 1.5 0 0 1-1.5 1.5h-1v3L15 18h-4.5A1.5 1.5 0 0 1 9 16.5V14"/>',
-  send: '<path d="M20.5 3.5 10.5 13.5"/><path d="M20.5 3.5 14 20.5l-3.5-7-7-3.5z"/>'
+  send: '<path d="M20.5 3.5 10.5 13.5"/><path d="M20.5 3.5 14 20.5l-3.5-7-7-3.5z"/>',
+  share: '<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 11H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 11h-2"/>'
 };
 function icon(name) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -2163,7 +2179,7 @@ function dueText(t, long) {
   if (!t.deadline) return null;
   const st = stageOf(t);
   const late = isOpen(t) && t.overdue && st !== 'approve';
-  return h('span', { class: 'tc-due' + (late ? ' late' : '') }, (long ? dayLong(t.deadline) : dayShort(t.deadline)) + (late ? ' · late' : ''));
+  return h('span', { class: 'tc-due' + (late ? ' late' : '') }, long ? dayLong(t.deadline) : dayShort(t.deadline));
 }
 
 /**
@@ -2328,33 +2344,28 @@ function tasksView(opts) {
   const staff = isStaff();
   const q = (S.ui.q || '').trim().toLowerCase();
   const person = staff ? S.ui.person || '' : '';
-  let all = st.tasks.filter((t) => !t.cancelled);
+  // A post the team sent waits in Team posts (its task holds the files and the caption): not a second card here.
+  let all = st.tasks.filter((t) => !t.cancelled && !teamPostTask(t));
   if (person) all = all.filter((t) => t.assignedTo === person);
   if (q) all = all.filter((t) => (t.id + ' ' + t.task + ' ' + t.idea + ' ' + (t.assignee || '') + ' ' + (t.type || '')).toLowerCase().indexOf(q) >= 0);
   const days = dayRange(S.ui.dayFilter);
   if (days) all = all.filter((t) => t.deadline && t.deadline >= days.from && t.deadline <= days.to);
   const by = {};
   STAGE_ORDER.forEach((k) => { by[k] = []; });
-  // Late work has its own column (it isn't repeated in the column of where it stands).
-  const late = all.filter((t) => isOpen(t) && t.overdue && t.status !== 'Pending Approval').sort(byBoard);
-  const isLate = new Set(late.map((t) => t.key));
-  all.forEach((t) => { if (!isLate.has(t.key)) by[stageOf(t)].push(t); });
-  // Not started: what can start first; what waits for another task after it.
-  by.todo.sort((a, b) => ((waitingFor(a) ? 1 : 0) - (waitingFor(b) ? 1 : 0)) || byBoard(a, b));
-  ['doing', 'approve', 'changes'].forEach((k) => by[k].sort(byBoard));
-  // Done: today and yesterday, so the column stays short (all of it is in More → Archive for the admin; the team's
-  // own behind "Show older").
-  by.done.sort((a, b) => (b.updatedAt || b.delivered || b.deadline || '').localeCompare(a.updatedAt || a.delivered || a.deadline || ''));
+  // Dec 2026: no Late column (a late task stays where it stands; its date turns red), and "Not started" and
+  // "In progress" are one column, Task. Each column in the order picked with Sort (what changed last first).
+  all.forEach((t) => { by[stageOf(t)].push(t); });
+  const sorted = (list) => sortTasks(list, 'board');
   const card = (t) => taskCard(t, { who: staff ? undefined : false });
+  const work = sorted(by.todo.concat(by.doing));
   // Done isn't a column any more: it's behind its button (a list with a search), so the board keeps to what's open.
-  const cols = (late.length || staff ? [{ id: 'late', label: 'Late', short: 'Late', c: 'var(--red)', items: late.map((t) => taskCard(t, { who: staff ? undefined : false, state: true })), count: late.length, empty: 'Nothing late.' }] : [])
-    .concat(STAGE_ORDER.filter((k) => k !== 'done').map((k) => ({
-      id: k, label: stageLabel(k), short: stageLabel(k, true), c: STAGE[k].c, items: by[k].map(card), count: by[k].length,
-      empty: { todo: 'Nothing waiting to start.', doing: 'Nobody is on anything right now.', approve: isStaff() ? 'Nothing waiting for approval.' : 'Nothing waiting for approval.', changes: 'No changes asked.' }[k]
+  const cols = [{ id: 'task', label: 'Task', short: 'Task', c: STAGE.doing.c, items: work.map(card), count: work.length, empty: 'Nothing to work on right now.' }]
+    .concat(['approve', 'changes'].map((k) => ({
+      id: k, label: stageLabel(k), short: stageLabel(k, true), c: STAGE[k].c, items: sorted(by[k]).map(card), count: by[k].length,
+      empty: { approve: 'Nothing waiting for approval.', changes: 'No changes asked.' }[k]
     })));
   // It opens on the column that needs this person most.
-  const start = staff ? (by.approve.some(canApprove) ? 'approve' : late.length ? 'late' : by.doing.length ? 'doing' : 'todo')
-    : by.changes.length ? 'changes' : late.length ? 'late' : by.doing.length ? 'doing' : 'todo';
+  const start = staff ? (by.approve.some(canApprove) ? 'approve' : 'task') : by.changes.length ? 'changes' : 'task';
   const doneN = all.filter((t) => stageOf(t) === 'done').length;
   const people = staff ? (st.users || st.people.map((x) => Object.assign({ active: true }, x)))
     .filter((u) => u.active && st.tasks.some((t) => t.assignedTo === u.id && !t.cancelled)) : [];
@@ -2377,6 +2388,7 @@ function tasksView(opts) {
     searching ? h('input', { class: 'in', type: 'search', enterkeyhint: 'search', placeholder: 'Search tasks, people, IDs…', value: S.ui.q || '', dir: 'auto', style: 'margin:-2px 0 10px',
       oninput: (e) => { S.ui.q = e.target.value; clearTimeout(S.searchT); S.searchT = setTimeout(() => { render(); focusSearch(); }, 250); } }) : null,
     dayFilterRow(),
+    h('div', { class: 'filters' }, sortBox('board', TASK_SORTS)),
     filterNote(st.tasks.filter((t) => !t.cancelled && stageOf(t) !== 'done').length, all.filter((t) => stageOf(t) !== 'done').length, days, person, q),
     h('div', { class: 'faces', 'data-scroll': 'faces' },
       people.length > 1 ? [h('button', { type: 'button', class: 'face all' + (person ? '' : ' on'), onclick: () => { S.ui.person = ''; render(); } }, 'Everyone'),
@@ -3427,6 +3439,7 @@ function appShell() {
       S.viewAs ? h('button', { class: 'aspill', onclick: leaveAccount }, S.viewAs.name + '\'s account · Back') : null,
       isStaff() && !S.viewAs ? h('button', { type: 'button', class: 'top-new', onclick: () => quickTaskSheet() }, icon('plus'), 'Task') : null,
       isAdmin() && !S.viewAs ? h('button', { type: 'button', class: 'top-new', onclick: () => calSheet(null) }, icon('plus'), 'Post') : null,
+      projectsButton(),
       searchButton(),
       chatButton(),
       h('button', { class: 'me-btn', onclick: S.viewAs ? leaveAccount : accountSheet, 'aria-label': S.viewAs ? 'Back to your account' : 'Your account' },
@@ -3580,7 +3593,7 @@ function searchSheet() {
     const rows = [];
     (st.calendar || []).filter((c) => socialPost(c) && hit(c.id, c.idea)).forEach((c) => rows.push(itemRow({
       onclick: () => (isAdmin() ? calSheet(c.key, null, { back: 'Back' }) : postViewSheet(c)), icon: kindIcon(c.type), title: rowTitle(firstLine(c.idea) || c.id),
-      state: where('Post · ' + (isManager() ? (c.status === 'Published' ? 'Content → Posts → Posted' : 'Content → Posts') : c.status === 'Cancelled' ? 'Ready → Deleted' : c.status === 'Published' ? 'Ready → Posted' : postInWork(c) ? 'back in the tasks' : c.status === 'Draft' ? 'Ready → Needs approval' : c.publishDate ? 'on the calendar' : 'Ready'),
+      state: where('Post · ' + (isManager() ? (c.status === 'Published' ? 'Content → Posts → Posted' : 'Content → Posts') : c.status === 'Cancelled' ? 'Calendar → Posts → Deleted' : c.status === 'Published' ? 'Calendar → Posts → Posted' : postInWork(c) ? 'back in the tasks' : c.status === 'Draft' ? 'Ready → Needs approval' : c.publishDate ? 'on the calendar' : 'Ready'),
         c.status === 'Draft' && !postInWork(c) ? 'gold' : ''),
       id: c.id, who: false, when: c.publishDate ? dayShort(c.publishDate) : '' })));
     (st.finished || []).filter((w) => hit(w.id, w.name)).forEach((w) => rows.push(itemRow({
@@ -3609,6 +3622,14 @@ function searchSheet() {
 }
 function searchButton() {
   return h('button', { type: 'button', class: 'find-btn', 'aria-label': 'Find by code or name', onclick: searchSheet }, icon('search'));
+}
+/** Projects page: in the installed app it opens inside the app; from the Apps Script page it opens the app's site. */
+const PROJECTS_URL = 'https://orwaaah.github.io/katal-team/projects/';
+function projectsButton() {
+  return h('button', { type: 'button', class: 'find-btn', 'aria-label': 'Projects', title: 'Projects', onclick: () => {
+    if (window.KATAL_PWA) location.href = 'projects/';
+    else window.open(PROJECTS_URL, '_blank', 'noopener');
+  } }, icon('building'));
 }
 function chatButton() {
   const n = S.chat.unread;
@@ -3946,6 +3967,7 @@ function taskPage(key, o) {
   const staff = isStaff();
   const mine = !staff || t.assignedTo === S.me.id;
   const personal = !!t.personal;
+  const blog = blogTask(t); // a blog's article: its link back, then "Posted"
   const canEdit = admin || !!t.canEdit;
   const st = stageOf(t);
   const open = isOpen(t) && !t.cancelled;
@@ -4001,7 +4023,7 @@ function taskPage(key, o) {
     const c = fresh();
     const link = 'fileLink' in sent ? sent.fileLink : c.fileLink;
     if (sent.fileLink && !/^(https?:\/\/)?[^\s.]+\.[^\s]+$/i.test(sent.fileLink.trim())) { toast('The file link doesn\'t look like a link.', true); return; }
-    if (status === 'Pending Approval' && !(link || '').trim() && !(c.files || []).length && t.linkRole !== 'Other') { toast('Add the file first.', true); return; }
+    if (status === 'Pending Approval' && !(link || '').trim() && !(c.files || []).length && t.linkRole !== 'Other') { toast(blog ? 'Paste the blog link first.' : 'Add the file first.', true); return; }
     if (admin) { saveEdits(btn, status ? { status } : {}, status ? 'Sent' : 'Saved'); return; }
     // Changes to the task itself (a manager's own task: its brief, its day) go first, through a save.
     if (Object.keys(ed).length && canEdit) {
@@ -4051,11 +4073,11 @@ function taskPage(key, o) {
   const approver = t.approver || (maker && t.source !== 'Post' && maker.id !== t.assignedTo ? maker.name : boss);
   let next;
   if (t.cancelled) next = 'Deleted. Bring it back from ⋯ above.';
-  else if (st === 'done') next = '✓ Approved' + (t.delivered ? ' · sent ' + agoText(t.delivered) : '') + '.';
+  else if (st === 'done') next = (blog ? '✓ Posted' : '✓ Approved') + (t.delivered ? ' · sent ' + agoText(t.delivered) : '') + '.';
   else if (st === 'approve') next = canApprove(t) && !mine ? who + ' sent it ' + agoText(sentTime(t)) + '. It\'s waiting for you.' : mine ? 'Sent ' + agoText(sentTime(t)) + '. Waiting for ' + approver + '\'s approval.' : 'Waiting for ' + approver + '\'s approval.';
   else if (st === 'changes') next = mine ? 'Change it as asked above, then send it again.' : 'Sent back to ' + who + '.';
   else if (w) next = 'Starts after the rest is approved (' + w.what + ').';
-  else if (st === 'doing') next = mine ? (t.linkRole === 'Other' ? 'When it\'s done, ' + (admin ? 'mark it done.' : 'send it for approval.') : 'When it\'s ready, add the file and send it for approval.') : who + ' is working on it.';
+  else if (st === 'doing') next = mine ? (t.linkRole === 'Other' ? 'When it\'s done, ' + (admin ? 'mark it done.' : 'send it for approval.') : blog ? 'When it\'s on the site, paste the blog link and send it.' : 'When it\'s ready, add the file and send it for approval.') : who + ' is working on it.';
   else next = mine ? (admin ? 'Yours to do.' : 'Tap Start when you begin.') : who + ' hasn\'t started yet.';
 
   const part = 'task' in ed ? ed.task : p.part;
@@ -4081,14 +4103,14 @@ function taskPage(key, o) {
   const files = t.files && t.files.length ? t.files : (t.fileLink ? [t.fileLink] : []);
   // The file is up and no caption yet: a red reminder over the caption box. Sending without one still works (sometimes
   // it goes to Orwah just for changes). Only for work that becomes a post, not its cover.
-  const wantsCaption = !personal && t.channel !== 'Outside' && ((S.state.flows || {})[t.type] || {}).post !== false &&
+  const wantsCaption = !personal && !blog && t.channel !== 'Outside' && ((S.state.flows || {})[t.type] || {}).post !== false &&
     t.linkRole !== 'Cover' && t.linkRole !== 'Other';
   const capNote = h('div', { class: 'note red', role: 'status' }, 'No caption yet. Write the draft caption for the post (you can still send it without one).');
   const showCapNote = () => { capNote.hidden = !(wantsCaption && (files.length || (d.fileLink || '').trim()) && !(d.draftCaption || '').trim()); };
   showCapNote();
   let filesBox = null;
   if (working || (admin && !t.cancelled)) {
-    const linkIn = input(d, 'fileLink', { type: 'url', dir: 'ltr', placeholder: S.state.media ? 'Or paste a link' : 'Paste the link', inputmode: 'url', oninput: (e) => { typeWork('fileLink', e.target.value); showCapNote(); } });
+    const linkIn = input(d, 'fileLink', { type: 'url', dir: 'ltr', placeholder: blog ? 'The blog link (katal.ae/…)' : S.state.media ? 'Or paste a link' : 'Paste the link', inputmode: 'url', oninput: (e) => { typeWork('fileLink', e.target.value); showCapNote(); } });
     filesBox = h('div', null,
       filesEditor(files, { id: t.id, label: t.task, video: isVideoTask(t), storyKinds: t.channel === 'Story' }, (links) => {
         const had = files.length;
@@ -4151,7 +4173,7 @@ function taskPage(key, o) {
       h('div', { class: 'pcard', style: 'margin-top:0' }, briefBox,
         more ? h('div', { class: 'small muted pre', dir: 'auto', style: briefBox ? 'margin-top:10px' : '' }, more) : null,
         t.reference ? h('div', { style: 'margin-top:10px' }, refLinks(t.reference)) : null)] : null,
-    working && !personal ? [h('div', { class: 'psec' }, h('h2', null, 'Your caption')),
+    working && !personal && !blog ? [h('div', { class: 'psec' }, h('h2', null, 'Your caption')),
       h('div', { class: 'pcard', style: 'margin-top:0' },
         capNote,
         field('Draft caption', area(d, 'draftCaption', { rows: 2, oninput: (e) => { typeWork('draftCaption', e.target.value); grow(e.target); showCapNote(); } })),
@@ -4173,7 +4195,7 @@ function taskPage(key, o) {
     if (t.cancelled) { if (canEdit) b.push(btn('Bring it back', () => setTaskCancelled(t, false), 'primary')); }
     else if (st === 'done') { if (admin) b.push(btn('↩ Ask for changes', () => requestEditSheet(t), 'warn'), saveBtn()); else if (editable) b.push(saveBtn()); }
     // To approve: the admin on any task, the manager on the ones they made.
-    else if (canApprove(t) && st === 'approve' && !mine) b.push(btn('Ask for changes', () => requestEditSheet(t), 'warn'), btn('✓ Approve', (x) => thenApprove(x), 'good'), saveBtn());
+    else if (canApprove(t) && st === 'approve' && !mine) b.push(btn('Ask for changes', () => requestEditSheet(t), 'warn'), btn(blog ? '✓ Posted' : '✓ Approve', (x) => thenApprove(x), 'good'), saveBtn());
     else if (working && (admin || (personal && mine))) b.push(saveBtn(), btn('✓ Mark done', markDone, 'good'));
     else if (working) {
       if (st === 'approve') b.push(btn('↩ Recall', (x) => recallTask(x, t, true)), btn(dirty ? 'Save' : 'Sent ✓', (x) => saveWork(x), dirty ? 'primary' : '', !dirty));
@@ -4205,17 +4227,18 @@ function statusLabel(v) { return (STATUS_OPTIONS.find((x) => x.value === (v || '
 function approve(btn, t) {
   const ideaTasks = S.state.tasks.filter((x) => x.id === t.id && !x.cancelled && x.key !== t.key);
   const last = ideaTasks.every((x) => x.review === 'Approved');
-  const posts = t.channel !== 'Outside' && ((S.state.flows || {})[t.type] || {}).post !== false && !t.personal;
+  const posts = t.channel !== 'Outside' && ((S.state.flows || {})[t.type] || {}).post !== false && !t.personal && t.type !== 'Blog';
   // Its last part approved: the post waits for its own approval (the captions) in Calendar → Ready → Needs approval.
   return instant((st) => {
     const x = st.tasks.find((k) => k.key === t.key);
     if (x) Object.assign(x, { review: 'Approved', status: 'Done', color: 'none', overdue: false });
-  }, 'task.approve', { key: t.key }, t.channel === 'Story' ? 'Approved · its story is in Content → Stories' : last ? (posts ? (isAdmin() ? 'Approved · its post is in Calendar → Ready → Needs approval' : 'Approved · its post now waits for ' + adminName() + '\'s OK') : 'Approved · ' + t.id + ' is done') : 'Approved')
+  }, 'task.approve', { key: t.key }, t.channel === 'Story' ? 'Approved · its story is in Content → Stories' : last ? (posts ? (isAdmin() ? 'Approved · its post is in Calendar → Posts' : 'Approved · its post now waits for ' + adminName() + '\'s OK') : 'Approved · ' + t.id + ' is done') : 'Approved')
     .then((d) => {
       // The post is made by now: one tap to it (its OK, its day), or to where other work went.
       const c = d && (S.state.calendar || []).find((x) => x.id === t.id && x.status === 'Draft' && livePost(x));
       const w = d && !c && last && (S.state.finished || []).find((x) => x.id === t.id);
       if (c && isAdmin()) toast('Approved · its post needs your OK', false, null, { label: 'Open the post', fn: () => calSheet(c.key) });
+      else if (w && w.dest === 'Blog' && w.out) toast('Posted ✓ · ' + t.id + ' is in Content → Blog → Posted', false, null, { label: 'Open', fn: () => workPage(w.id) });
       else if (w) toast('Approved · it\'s in ' + (w.dest === 'Campaign' ? (isManager() ? 'Campaigns' : 'Content → Campaigns') : 'Content → ' + destLabel(w.dest)), false, null, { label: 'Open', fn: () => workPage(w.id) });
       return d;
     });
@@ -4264,6 +4287,8 @@ function fileTiles(files, ctx) {
 function filesEditor(files, ctx, onChange) {
   files = (files || []).filter(Boolean);
   const box = h('div', { class: 'fedit' });
+  // Select: tap files to pick them, then take them all off at once (they stay on Drive). Without it, ✕ takes one off.
+  let pick = null;
   const changed = () => { draw(); onChange(files.slice()); };
   const draw = () => {
     const drive = files.filter((u) => driveIdOf(u));
@@ -4276,20 +4301,31 @@ function filesEditor(files, ctx, onChange) {
     });
     const grid = files.length ? h('div', { class: 'tiles' + (files.length > 1 ? ' sortable' : '') }, files.map((u, i) => {
       const fid = driveIdOf(u);
-      return h('div', { class: 'tile' + (fid ? '' : ' link'), 'data-u': u },
-        h('button', { type: 'button', class: 'tview dragok', 'aria-label': 'View file ' + (i + 1),
-          onclick: (e) => { e.stopPropagation(); if (!fid) { window.open(u, '_blank', 'noopener'); return; } previewSheet(u, Object.assign({ id: ctx.id, video: ctx.video }, drive.length > 1 ? { files: drive, index: drive.indexOf(u) } : {})); } },
+      const on = pick && pick.has(u);
+      return h('div', { class: 'tile' + (fid ? '' : ' link') + (on ? ' picked' : ''), 'data-u': u },
+        h('button', { type: 'button', class: 'tview dragok', 'aria-label': (pick ? (on ? 'Unpick' : 'Pick') : 'View') + ' file ' + (i + 1), 'aria-pressed': pick ? (on ? 'true' : 'false') : null,
+          onclick: (e) => { e.stopPropagation(); if (pick) { if (on) pick.delete(u); else pick.add(u); draw(); return; } if (!fid) { window.open(u, '_blank', 'noopener'); return; } previewSheet(u, Object.assign({ id: ctx.id, video: ctx.video }, drive.length > 1 ? { files: drive, index: drive.indexOf(u) } : {})); } },
         fid ? h('img', { src: CFG.driveWeb + '/thumbnail?id=' + fid + '&sz=w300', alt: '', loading: 'lazy', draggable: 'false', onerror: (e) => e.target.remove() }) : h('span', { class: 'lnk' }, 'Link ↗'),
         ctx.video && fid ? h('span', { class: 'play' }, icon('play')) : null),
         files.length > 1 ? h('span', { class: 'n' }, String(i + 1)) : null,
-        h('button', { type: 'button', class: 'tx', 'aria-label': 'Take file ' + (i + 1) + ' off', title: 'Take it off',
-          onclick: (e) => { e.stopPropagation(); ask('Take file ' + (i + 1) + ' off? It stays on Drive.', 'Take off', true).then((ok) => { if (ok) { files.splice(i, 1); changed(); } }); } }, '✕'));
+        pick ? h('span', { class: 'tpick', 'aria-hidden': 'true' }, on ? '✓' : '')
+          : h('button', { type: 'button', class: 'tx', 'aria-label': 'Take file ' + (i + 1) + ' off', title: 'Take it off (it stays on Drive)',
+            onclick: (e) => { e.stopPropagation(); files.splice(i, 1); changed(); } }, '✕'));
     })) : null;
-    if (grid && files.length > 1) sortable(grid, (order) => { files = order; changed(); });
+    if (grid && files.length > 1 && !pick) sortable(grid, (order) => { files = order; changed(); });
+    const chip = (label, fn, cls) => h('button', { type: 'button', class: 'fchip' + (cls ? ' ' + cls : ''), onclick: (e) => { e.stopPropagation(); fn(); } }, label);
+    const n = pick ? pick.size : 0;
     fill(box, grid,
-      h('div', { class: 'files', style: 'margin-bottom:6px' }, add,
-        files.length > 1 ? h('span', { class: 'small faint' }, files.length + ' files · drag one to move it') : null,
-        drive.length > 1 ? downloadAllButton(files, ctx.id) : null));
+      pick
+        ? h('div', { class: 'files', style: 'margin-bottom:6px' },
+          chip(n ? 'Take off ' + n : 'Pick files', () => { if (!n) return; files = files.filter((u) => !pick.has(u)); pick = null; changed(); }, n ? 'danger' : ''),
+          chip(n === files.length ? 'None' : 'All', () => { pick = n === files.length ? new Set() : new Set(files); draw(); }),
+          chip('Cancel', () => { pick = null; draw(); }),
+          h('span', { class: 'small faint' }, n + ' of ' + files.length + ' picked'))
+        : h('div', { class: 'files', style: 'margin-bottom:6px' }, add,
+          files.length > 1 ? chip('Select', () => { pick = new Set(); draw(); }) : null,
+          files.length > 1 ? h('span', { class: 'small faint' }, files.length + ' files · drag one to move it') : null,
+          drive.length > 1 ? downloadAllButton(files, ctx.id) : null));
   };
   draw();
   return box;
@@ -4622,7 +4658,7 @@ function createTasksSheet(idea, rows) {
 function quickTaskSheet(o) {
   o = o || {};
   const admin = isAdmin();
-  const f = { task: '', brief: '', scribble: '', type: '', assignedTo: '', deadline: '', channel: 'Social', reference: '', cover: true, priority: '', postDate: o.postDate || '', postPlatform: o.postPlatform || '' };
+  const f = { task: '', brief: '', scribble: '', type: '', assignedTo: '', deadline: '', channel: 'Social', reference: '', cover: true, priority: '', postDate: o.postDate || '', postPlatform: o.postPlatform || '', files: [] };
   const fd = { dest: o.postDate ? 'Social' : '', kind: '' }; // where it goes, and what kind of work
   // From a plan card: its name, text, links, kind and content type are filled in (o.prefill); o.onMade(id) once made.
   // "Now" on an idea from the team (o.fromIdea): its name, text, links and kind are filled in, and the task is made on
@@ -4684,6 +4720,10 @@ function quickTaskSheet(o) {
   const drawPrio = () => fill(prio, [['', 'None', '#d8d2c7'], ['High', 'High', 'var(--pr-high)'], ['Medium', 'Medium', 'var(--pr-med)'], ['Low', 'Low', 'var(--pr-low)']].map(([v, l, c]) =>
     h('button', { type: 'button', class: f.priority === v ? 'on' : '', style: '--pc:' + c, onclick: () => { f.priority = v; drawPrio(); } }, h('i'), l)));
   drawPrio();
+  // Media for it (photos, a video): the task's files from the start; its person keeps, adds or takes them off.
+  const mediaBox = h('div');
+  const drawMedia = () => fill(mediaBox, filesEditor(f.files, { label: f.task.trim() || 'task' }, (links) => { f.files = links; drawMedia(); }));
+  drawMedia();
   openSheet(o.fromIdea ? 'Task · ' + o.fromIdea.id : o.postDate ? 'Task for ' + (o.postPlatform ? o.postPlatform + ', ' : '') + dayShort(o.postDate) : 'New task', h('div', null,
     o.fromIdea ? kindNote('ideas', 'From ' + (o.fromIdea.mine ? 'your' : o.fromIdea.by + '\'s') + ' idea ' + o.fromIdea.id + '.', 'Filled in from the idea: check it, pick who does it and the deadline.')
     : kindNote('tasks', 'A task goes straight to someone.', o.postDate ? 'Its post lands on ' + dayLong(o.postDate) + (o.postPlatform ? ' (' + o.postPlatform + ')' : '') + ' once the work is approved.' : 'For something to talk about first, make an idea instead.'),
@@ -4699,8 +4739,9 @@ function quickTaskSheet(o) {
     dayBox,
     admin ? field(h('span', null, 'Scribble', h('i', null, S.state.ai ? 'only you · becomes the brief' : 'only you')), area(f, 'scribble', { rows: 3, class: 'in private', placeholder: 'Your notes' })) : null,
     field(h('span', null, 'Brief', admin && S.state.ai ? h('i', null, 'or write it yourself') : null), area(f, 'brief', { rows: 3 })),
-    field('Reference', area(f, 'reference', { rows: 1, dir: 'ltr', placeholder: 'Links to similar work' }))),
-  [h('button', { class: 'btn', onclick: () => closeSheet(true) }, 'Cancel'), btn], { dirty: () => !!(f.task || f.brief || f.scribble) });
+    field('Reference', area(f, 'reference', { rows: 1, dir: 'ltr', placeholder: 'Links to similar work' })),
+    S.state.media ? field(h('span', null, 'Media', h('i', null, 'optional')), mediaBox) : null),
+  [h('button', { class: 'btn', onclick: () => closeSheet(true) }, 'Cancel'), btn], { dirty: () => !!(f.task || f.brief || f.scribble || f.files.length) });
 }
 
 /* ======================================================================
@@ -4723,6 +4764,14 @@ const IDEA_STAGE = {
 /** A post from the team still waiting for Orwah: sent (not recalled), not decided. */
 function postWaiting(i) {
   return i.source === 'Post' && i.execution === 'Later' && (S.state.tasks || []).some((t) => t.id === i.id && !t.cancelled && t.status === 'Pending Approval');
+}
+/** The article of a blog (not its image): it comes back with the blog's link, and Approve on it is "Posted". */
+function blogTask(t) { return t.type === 'Blog' && t.linkRole !== 'Cover' && t.linkRole !== 'Other'; }
+/** The task under a post the team sent that still waits for Orwah: the post shows it, the task board doesn't. */
+function teamPostTask(t) {
+  if (t.source !== 'Post' || t.status !== 'Pending Approval') return false;
+  const i = (S.state.ideas || []).find((x) => x.id === t.id);
+  return !!i && i.execution === 'Later';
 }
 /** A post from the team's own task (its files, its caption). */
 function postTask(i) { return (S.state.tasks || []).find((t) => t.id === i.id && !t.cancelled) || null; }
@@ -4756,9 +4805,11 @@ function ideasView(opts) {
   let pool = st.ideas.filter((i) => !i.hidden && i.source !== 'Quick');
   if (staff && S.ui.ideaBy) pool = pool.filter((i) => i.byId === S.ui.ideaBy);
   if (q) pool = pool.filter((i) => (i.id + ' ' + i.idea + ' ' + i.by + ' ' + (i.type || '')).toLowerCase().indexOf(q) >= 0);
-  const newest = (a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || '');
-  const ideas = pool.filter((i) => i.source !== 'Post' && i.execution === 'Later').sort(newest);
-  const posts = pool.filter(postWaiting).sort(newest);
+  // What changed last on top (Sort picks another order).
+  const sorted = (list) => sortBy(list, 'ideas', (i) => { const t = postTask(i); return { changed: [i.updatedAt, i.submittedAt, t && t.updatedAt].filter(Boolean).sort().pop(),
+    created: i.submittedAt, name: firstLine(i.idea) }; }, POST_SORTS);
+  const ideas = sorted(pool.filter((i) => i.source !== 'Post' && i.execution === 'Later'));
+  const posts = sorted(pool.filter(postWaiting));
   const archived = pool.filter((i) => i.execution !== 'Later').length;
   const cols = [
     { id: 'ideas', label: 'New ideas', short: 'Ideas', c: IDEA_STAGE.decide.c, items: ideas.map(ideaCard), count: ideas.length, empty: 'No new ideas.' },
@@ -4782,6 +4833,7 @@ function ideasView(opts) {
         authors.map((u) => h('button', { type: 'button', class: 'face' + (S.ui.ideaBy === u.id ? ' on' : ''), onclick: () => { S.ui.ideaBy = S.ui.ideaBy === u.id ? '' : u.id; render(); } },
           h('span', { class: 'avatar' }, u.name.charAt(0)), u.name))] : null,
       h('button', { type: 'button', class: 'face all archbtn', onclick: () => ideasArchiveSheet() }, 'Archive', archived ? h('span', { class: 'n' }, String(archived)) : null)),
+    h('div', { class: 'filters' }, sortBox('ideas', POST_SORTS)),
     opts.only ? (one.length ? h('div', { class: 'fcards' }, one.map(ideaCard))
       : h('div', { class: 'empty' }, opts.only === 'posts' ? 'No posts from the team waiting.' : 'No new ideas.'))
       : boardView('ideas', cols, { start: staff && !ideas.length && posts.length ? 'posts' : 'ideas' }));
@@ -4830,7 +4882,7 @@ function ideaRoad(i) {
     rows.push(li({ ok: pub, rc: pub ? 'var(--st-done)' : post ? 'var(--gold)' : 'var(--card)', rr: post ? 'transparent' : '#d8d2c7', flat: !post,
       onclick: post && isStaff() ? () => (isAdmin() ? calSheet(post.key) : postViewSheet(post)) : null,
       inner: [h('div', { class: 'rt' }, h('span', { class: 'grow' }, 'Post'), post ? postStateTag(post) : null),
-        h('div', { class: 'rs' }, post ? dots(post.publishDate ? dayLong(post.publishDate) : 'In Ready, no day yet', Object.keys(post.platforms || {}).filter((x) => post.platforms[x]).join(', '))
+        h('div', { class: 'rs' }, post ? dots(post.publishDate ? dayLong(post.publishDate) : 'In Posts, no day yet', Object.keys(post.platforms || {}).filter((x) => post.platforms[x]).join(', '))
           : i.postDate ? 'Planned for ' + dayLong(i.postDate) + (i.postPlatform ? ' · ' + i.postPlatform : '') + ' · made by itself when the work is approved' : 'Made by itself when the work is approved (a cover can follow)')] }));
   } else {
     const w = (S.state.finished || []).find((x) => x.id === i.id);
@@ -4939,7 +4991,7 @@ function ideaPage(id, o) {
   // Once its post is made, the day is the post's: shown here, changed on the post.
   const madePost = (S.state.calendar || []).find((c) => c.id === i.id && c.status !== 'Cancelled');
   const plan = madePost
-    ? h('button', { type: 'button', class: 'flink', onclick: () => (admin ? calSheet(madePost.key, null, { back: 'Back' }) : postViewSheet(madePost)) }, madePost.publishDate ? dayShort(madePost.publishDate) : 'In Ready')
+    ? h('button', { type: 'button', class: 'flink', onclick: () => (admin ? calSheet(madePost.key, null, { back: 'Back' }) : postViewSheet(madePost)) }, madePost.publishDate ? dayShort(madePost.publishDate) : 'In Posts')
     : admin && dest === 'Social' && !isPost
     ? dateField(i.postDate || '', (v) => run(null, 'idea.plan', { id: i.id, postDate: v, postPlatform: v ? i.postPlatform || '' : '' }, v ? 'Planned for ' + dayShort(v) : 'No post day', { keepSheet: true, refresh: true }), { anyDay: true, clearable: true, autosave: true, placeholder: 'Pick a day', label: 'Post day', short: true })
     : i.postDate ? dayShort(i.postDate) : h('span', { class: 'muted', style: 'font-weight:500' }, dest === 'Social' ? '—' : 'No post');
@@ -5272,8 +5324,8 @@ function postRow(c, opts) {
   const act = (label, cls, fn) => h('button', { type: 'button', class: 'btn ' + cls, onclick: (e) => { e.stopPropagation(); fn(); } }, label);
   const acts = opts.past && isAdmin() && c.status === 'Final' ? [
     act('✓ Posted', 'good small', () => calMove(c, 'published')),
-    act('↩ Back to Ready', 'small', () => calMove(c, 'ready')),
-    act('Delete', 'tiny ghost danger-text', () => ask('Delete ' + (firstLine(c.idea) || c.id) + '? It goes to Ready → Deleted (you can bring it back).', 'Delete', true).then((ok) => { if (ok) calMove(c, 'cancel'); }))] : null;
+    act('↩ Back to Posts', 'small', () => calMove(c, 'ready')),
+    act('Delete', 'tiny ghost danger-text', () => ask('Delete ' + (firstLine(c.idea) || c.id) + '? It goes to Posts → Deleted (you can bring it back).', 'Delete', true).then((ok) => { if (ok) calMove(c, 'cancel'); }))] : null;
   return itemRow({ acts,
     onclick: open, icon: kindIcon(c.type), title: rowTitle(firstLine(c.idea) || c.id),
     state: needs ? h('span', { class: 'st gold' }, 'Needs ' + missingText(c)) : postStateTag(c),
@@ -5305,7 +5357,7 @@ function autoTag(status, from, what) {
 
 /** One-tap post moves: published, back to Ready, back to the calendar, cancelled. */
 function calMove(c, action) {
-  const msg = { published: c.id + ' marked as posted', ready: c.id + ' back in Ready', cancel: c.id + ' deleted · in Ready → Deleted',
+  const msg = { published: c.id + ' marked as posted', ready: c.id + ' back in Posts', cancel: c.id + ' deleted · in Posts → Deleted',
     unpublish: c.id + ' back on the calendar' }[action];
   const undo = action === 'published' ? () => calMove(Object.assign({}, c, { status: 'Published' }), 'unpublish') : null;
   return instant((st) => {
@@ -5334,7 +5386,7 @@ function reworkSheet(c, tasks) {
     run(send, 'cal.rework', { key: c.key, tasks: keys, note: f.note.trim() }, 'Back with the team · it comes back for your OK');
   };
   openSheet('Back to tasks · ' + c.id, h('div', null,
-    h('p', { class: 'muted small', style: 'margin-top:0' }, 'They get it back with your note. The post leaves Ready and the calendar until it\'s approved again.'),
+    h('p', { class: 'muted small', style: 'margin-top:0' }, 'They get it back with your note. The post leaves Posts and the calendar until it\'s approved again.'),
     tasks.map((t) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: f.picked[t.key], onchange: (e) => { f.picked[t.key] = e.target.checked; } }),
       h('span', null, h('b', null, taskParts(t).part || t.task), ' · ' + (t.assignee || '')))),
     field('What to change', area(f, 'note', { rows: 3, placeholder: 'e.g. a new cover with the price on it' }))), send);
@@ -5391,11 +5443,11 @@ function calendarView() {
   // The admin and the manager: the days, the approved posts waiting for a day, the plan (the admin's), the rhythm.
   // The team: what is going out, the blogs and the stories (what was posted is behind a button under the days).
   const segs = staff
-    ? [['calendar', 'Calendar'], ['ready', 'Ready', draftPosts().length]].concat(admin ? [['plan', 'Plan']] : [], [['rhythm', 'Rhythm']])
+    ? [['ready', 'Posts', draftPosts().length], ['calendar', 'Calendar']].concat(admin ? [['plan', 'Plan']] : [], [['rhythm', 'Rhythm']])
     : [['calendar', 'Calendar'], ['blog', 'Blog', S.me.blog ? waiting('Blog') : 0], ['stories', 'Stories', storyN]];
   const segVal = segs.some((x) => x[0] === S.ui.calSeg) || (!staff && S.ui.calSeg === 'posted') ? S.ui.calSeg : segs[0][0];
-  // Ready opens on what needs the OK when something does, else on the posts ready to go out.
-  const go = (v) => subGo(v === 'ready' ? { calSeg: v, readySeg: admin && draftPosts().length ? 'need' : 'ready' } : { calSeg: v });
+  if (!S.ui.calSeg) S.ui.calSeg = segVal; // the first tab (Posts for the admin and the manager), so Back knows where it is
+  const go = (v) => subGo(v === 'ready' ? { calSeg: v, readySeg: 'ready' } : { calSeg: v });
   const flt = S.ui.calFilter;
   const types = Array.from(new Set(st.types.concat(st.calendar.map((c) => c.type).filter(Boolean))));
   const postsSeg = ['calendar', 'ready', 'rhythm', 'posted'].indexOf(segVal) >= 0;
@@ -5438,34 +5490,159 @@ function contentView() {
     body());
 }
 
-/** Ready: the approved posts that only need their day; small tabs inside for the rest of a post's way. */
+/**
+ * Posts (Calendar's first tab, Dec 2026): every post whose media is approved and that has no day yet, whether its
+ * captions still wait for Orwah's OK or not (no "Needs approval" tab any more). Cards with the media; under each, what it
+ * is waiting for or what is missing (a caption, the cover…). Open one: Approve is inside. Posted and Deleted are behind
+ * their small tabs.
+ */
 function readyView() {
   const st = S.state;
-  const sub = ['ready', 'need', 'posted', 'deleted'].indexOf(S.ui.readySeg) >= 0 ? S.ui.readySeg : 'ready';
-  const newest = (a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '');
+  const sub = ['ready', 'posted', 'deleted'].indexOf(S.ui.readySeg) >= 0 ? S.ui.readySeg : 'ready';
   const lists = {
-    ready: () => readyPosts().filter(calMatch).sort(newest),
-    need: () => draftPosts().filter(calMatch).sort(newest),
-    posted: () => postedPosts().filter(calMatch).filter((c) => listMatch('posted', c.id + ' ' + c.idea)),
-    deleted: () => st.calendar.filter((c) => c.status === 'Cancelled' && socialPost(c) && calMatch(c) && listMatch('deleted', c.id + ' ' + c.idea)).sort(newest)
+    ready: () => sortPosts(draftPosts().concat(readyPosts()).filter(calMatch), 'posts'),
+    posted: () => sortPosts(postedPosts().filter(calMatch).filter((c) => listMatch('posted', c.id + ' ' + c.idea)), 'posted'),
+    deleted: () => sortPosts(st.calendar.filter((c) => c.status === 'Cancelled' && socialPost(c) && calMatch(c) && listMatch('deleted', c.id + ' ' + c.idea)), 'deleted')
   };
-  const n = { ready: lists.ready().length, need: lists.need().length };
-  const tab = (v, label, cls) => h('button', { type: 'button', class: 'chip' + (sub === v ? ' on' : ''), 'aria-pressed': sub === v ? 'true' : 'false', onclick: () => subGo({ readySeg: v }) },
-    label, n[v] ? h('span', { class: 'n' + (cls ? ' ' + cls : '') }, String(n[v])) : null);
+  const n = { ready: lists.ready().length };
+  const tab = (v, label) => h('button', { type: 'button', class: 'chip' + (sub === v ? ' on' : ''), 'aria-pressed': sub === v ? 'true' : 'false', onclick: () => subGo({ readySeg: v }) },
+    label, n[v] ? h('span', { class: 'n' }, String(n[v])) : null);
   const minor = (v, label) => h('button', { type: 'button', class: 'minor' + (sub === v ? ' on' : ''), onclick: () => subGo({ readySeg: v }) }, label);
   const hint = (t) => h('div', { class: 'small muted', style: 'margin:0 2px 8px' }, t);
   const items = lists[sub]();
-  const empty = { ready: 'Nothing ready to post. Approved posts without a day wait here.', need: 'Nothing waiting for your approval.', posted: 'Nothing posted yet.', deleted: 'No deleted posts.' }[sub];
-  const content = [
-    sub === 'posted' || sub === 'deleted' ? listSearch(sub, sub === 'posted' ? 'Search posted posts…' : 'Search deleted posts…') : null,
-    sub === 'posted' || sub === 'deleted' ? hint('Open one to see it all, or send it back to the team for a change.') : null,
-    sub === 'ready' && items.length ? hint('Approved. Open one and give it a day: it goes on the calendar.') : null,
-    sub === 'need' && items.length ? hint('Its work is approved: look at the captions and the platforms, then Approve.') : null,
-    list(items.map((c) => postRow(c, sub === 'need' ? { needs: true } : sub === 'posted' ? { postedAt: true } : {})), empty)];
+  const empty = { ready: 'No posts yet. A post comes here once its media is approved.', posted: 'Nothing posted yet.', deleted: 'No deleted posts.' }[sub];
   return h('div', null,
-    h('div', { class: 'subtabs', role: 'group', 'aria-label': 'Ready' },
-      tab('ready', 'Ready'), tab('need', 'Needs approval', n.need ? 'gold' : ''), tab('posted', 'Posted'), tab('deleted', 'Deleted')),
-    content);
+    h('div', { class: 'subtabs', role: 'group', 'aria-label': 'Posts' },
+      tab('ready', 'To post'), minor('posted', 'Posted'), minor('deleted', 'Deleted'),
+      h('span', { class: 'sp' }), sortBox(sub === 'ready' ? 'posts' : sub, POST_SORTS)),
+    sub === 'posted' || sub === 'deleted' ? listSearch(sub, sub === 'posted' ? 'Search posted posts…' : 'Search deleted posts…') : null,
+    sub === 'ready' && items.length ? hint('Open one to approve its captions, give it a day or share it.') : null,
+    items.length ? h('div', { class: 'fcards pcards' }, items.map((c) => postCard(c))) : h('div', { class: 'empty' }, empty));
+}
+
+/** What a post is waiting for or missing, as small tags under its card (nothing missing: ready to post). */
+function postIssues(c) {
+  if (c.status === 'Cancelled') return [{ text: 'Deleted', cls: 'faint' }];
+  if (c.status === 'Published') return [{ text: 'Posted' + (c.publishedAt ? ' ' + fmtShort(c.publishedAt.slice(0, 10)) : ''), cls: 'green' }];
+  const out = [];
+  const on = Object.keys(c.platforms || {}).filter((p) => c.platforms[p]);
+  if (postInWork(c)) out.push({ text: 'Back with the team', cls: 'faint' });
+  if (!c.mediaLink && !(c.mediaFiles || []).length) out.push({ text: 'Missing media', cls: 'red' });
+  if (coverMissing(c)) out.push({ text: coverMissing(c), cls: 'orange' });
+  if (!on.length) out.push({ text: 'No platform picked', cls: 'orange' });
+  const capsOut = on.length ? captionsMissing(c) : [];
+  if (capsOut.length > 3) out.push({ text: 'Missing ' + capsOut.length + ' captions', cls: 'orange' });
+  else capsOut.forEach((p) => out.push({ text: 'Missing ' + p + ' caption', cls: 'orange' }));
+  if (on.some((p) => ((c.captions || {})[p] || {}).status === 'Waiting')) out.push({ text: 'Captions being written', cls: 'faint' });
+  if (c.status === 'Draft') out.push({ text: 'Needs caption approval', cls: 'gold' });
+  if (!out.length) out.push({ text: c.publishDate ? '✓ Scheduled ' + dayShort(c.publishDate) : '✓ Ready to post', cls: 'green' });
+  return out;
+}
+
+/** A post as a card: its media (a few small pictures), its name, its platforms, and under it its status. */
+function postCard(c) {
+  const files = (c.mediaFiles || []).length ? c.mediaFiles : c.mediaLink ? [c.mediaLink] : [];
+  const drive = files.filter((u) => driveIdOf(u));
+  const video = c.type === 'Video';
+  const on = Object.keys(c.platforms || {}).filter((p) => c.platforms[p]);
+  const open = () => (isAdmin() ? calSheet(c.key) : postViewSheet(c));
+  return h('div', { class: 'fcard pc', role: 'button', tabindex: 0, 'data-id': c.id, onclick: (e) => { if (!selecting(e) && !e.target.closest('button, a')) open(); },
+    onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open(); } },
+    h('div', { class: 'fc-top' }, h('span', { class: 'kind', 'aria-hidden': 'true' }, icon(kindIcon(c.type))), h('span', { class: 'm-id' }, c.id),
+      on.length ? h('span', { class: 'pfs' }, on.map((p) => pfIcon(p, 12))) : null, h('span', { class: 'sp' }), commentMark(c.id),
+      isAdmin() && c.status !== 'Cancelled' ? h('button', { type: 'button', class: 'btn tiny', 'aria-label': 'Share ' + c.id, onclick: (e) => { e.stopPropagation(); sharePost(e.currentTarget, c); } }, icon('share'), 'Share') : null),
+    h('div', { class: 'fc-t', dir: 'auto' }, firstLine(c.idea) || c.id),
+    h('div', { class: 'fc-media' }, drive.length ? drive.slice(0, 4).map((u, i) => h('button', { type: 'button', class: 'tile', 'aria-label': video ? 'Play the video' : 'View file ' + (i + 1),
+      onclick: (e) => { e.stopPropagation(); previewSheet(u, Object.assign({ id: c.id, video }, drive.length > 1 ? { files: drive, index: i } : {})); } },
+      h('img', { src: CFG.driveWeb + '/thumbnail?id=' + driveIdOf(u) + '&sz=w300', alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }),
+      video ? h('span', { class: 'play' }, icon('play')) : null,
+      i === 3 && drive.length > 4 ? h('span', { class: 'n' }, '+' + (drive.length - 4)) : null))
+      : h('span', { class: 'small faint' }, files.length ? files.length + (files.length === 1 ? ' link' : ' links') + ' · open to see' : 'No media')),
+    h('div', { class: 'fc-st' }, postIssues(c).map((x) => h('span', { class: 'st ' + x.cls }, x.text))));
+}
+
+/*
+ * Share (Dec 2026): one tap sends the post to whoever publishes it: a link to a page with all its media and every
+ * caption (no app, no sign-in; the page can only read this post), and the captions themselves in the message.
+ */
+const SHARE_PAGE = 'https://orwaaah.github.io/katal-team/share.html';
+function shareLink(token) { return SHARE_PAGE + (CFG.test ? '?test=1' : '') + '#' + token; }
+/** The message: the post's name, its link, then each platform's caption (its parts named when it has several). */
+function shareText(c, url) {
+  const on = Object.keys(c.platforms || {}).filter((p) => c.platforms[p]);
+  const caps = c.captions || {};
+  const styles = (S.state.settings && S.state.settings.captionStyles) || {};
+  const blocks = [];
+  on.forEach((p) => {
+    const x = caps[p] || {};
+    const fmt = CAP_FIELDS[(styles[p] || {}).format] ? styles[p].format : CAP_FIELDS[p.toLowerCase()] ? p.toLowerCase() : 'instagram';
+    const parts = CAP_FIELDS[fmt].filter((f) => !f.options).map((f) => [f.label, String(Array.isArray(x[f.k]) ? x[f.k].join(' ') : x[f.k] || '').trim()]).filter((y) => y[1]);
+    if (parts.length) blocks.push('— ' + p + ' —\n' + parts.map(([l, t]) => (parts.length > 1 ? l + ':\n' : '') + t).join('\n\n'));
+  });
+  if (!blocks.length) {
+    const one = (c.caption || '').trim() || ((S.state.tasks || []).find((t) => t.id === c.id && !t.cancelled && (t.draftCaption || '').trim()) || {}).draftCaption || '';
+    if (one.trim()) blocks.push(one.trim());
+  }
+  return [firstLine(c.idea) || c.id, 'Media & captions: ' + url].concat(blocks).join('\n\n');
+}
+async function sharePost(btn, c) {
+  let token = c.share;
+  if (!token) {
+    if (btn) btn.classList.add('busy');
+    try {
+      token = (await call('post.share', { key: c.key })).token;
+      const x = (S.state.calendar || []).find((k) => k.key === c.key);
+      if (x) x.share = token;
+      c.share = token;
+    } catch (e) { handleErr(e); return; } finally { if (btn) btn.classList.remove('busy'); }
+  }
+  const text = shareText(c, shareLink(token));
+  const title = firstLine(c.idea) || c.id;
+  if (navigator.share) {
+    try { await navigator.share({ title, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    // The phone wants a fresh tap after the link was made: one more, here.
+    openSheet('Share ' + c.id, h('div', null,
+      h('p', { class: 'muted small', style: 'margin-top:0' }, 'The link is ready. Anyone with it sees this post\'s media and captions, nothing else.'),
+      h('button', { type: 'button', class: 'btn primary block', onclick: () => { navigator.share({ title, text }).then(() => closeSheet()).catch(() => {}); } }, icon('share'), 'Share'),
+      h('button', { type: 'button', class: 'btn block', style: 'margin-top:8px', onclick: () => copyText(text) }, 'Copy the message')));
+    return;
+  }
+  copyText(text);
+}
+
+/*
+ * Sort (Dec 2026): every list puts what changed last on top (a new task, or one just edited); the Sort button above a
+ * list picks another order, kept per list while the app is open.
+ */
+const POST_SORTS = [['changed', 'Last changed'], ['created', 'Newest first'], ['oldest', 'Oldest first'], ['name', 'Name A–Z']];
+const TASK_SORTS = [['changed', 'Last changed'], ['created', 'Newest first'], ['oldest', 'Oldest first'], ['deadline', 'Deadline'], ['priority', 'Priority'], ['name', 'Name A–Z']];
+function sortOf(list, opts) { const v = (S.ui.sorts || {})[list]; return (opts || TASK_SORTS).some((x) => x[0] === v) ? v : 'changed'; }
+function sortBox(list, opts) {
+  const v = sortOf(list, opts);
+  return selectBox(opts.map(([value, label]) => ({ value, label })), v, (x) => { S.ui.sorts = Object.assign({}, S.ui.sorts, { [list]: x }); render(); },
+    { label: 'Sort', on: v !== 'changed' });
+}
+const PRIORITY_RANK = { High: 0, Medium: 1, Low: 2 };
+/** Sorts a copy by the list's order. get: (item) → { changed, created, deadline, priority, name }. */
+function sortBy(items, list, get, opts) {
+  const k = sortOf(list, opts);
+  const val = (x) => get(x);
+  const cmp = {
+    changed: (a, b) => (val(b).changed || '').localeCompare(val(a).changed || ''),
+    created: (a, b) => (val(b).created || '').localeCompare(val(a).created || ''),
+    oldest: (a, b) => (val(a).created || '').localeCompare(val(b).created || ''),
+    deadline: (a, b) => (val(a).deadline || '9999').localeCompare(val(b).deadline || '9999'),
+    priority: (a, b) => ((PRIORITY_RANK[val(a).priority] ?? 3) - (PRIORITY_RANK[val(b).priority] ?? 3)),
+    name: (a, b) => String(val(a).name || '').localeCompare(String(val(b).name || ''), undefined, { sensitivity: 'base' })
+  }[k];
+  const byChange = (a, b) => (val(b).changed || '').localeCompare(val(a).changed || '');
+  return items.slice().sort((a, b) => cmp(a, b) || byChange(a, b));
+}
+function sortTasks(items, list) {
+  return sortBy(items, list, (t) => ({ changed: t.updatedAt || t.createdAt, created: t.createdAt, deadline: t.deadline, priority: t.priority, name: taskParts(t).main || t.task }), TASK_SORTS);
+}
+function sortPosts(items, list) {
+  return sortBy(items, list, (c) => ({ changed: c.updatedAt || c.createdAt, created: c.createdAt, name: firstLine(c.idea) || c.id }), POST_SORTS);
 }
 
 function weekStartOf(ymd) { return addDays(ymd, -ymdUTC(ymd).getUTCDay()); }
@@ -5512,7 +5689,7 @@ function calendarList() {
   const waitingDay = admin ? readyPosts().filter(calMatch) : [];
   return h('div', null,
     waitingDay.length ? h('section', { class: 'dayrow wait', style: 'margin-bottom:8px' },
-      h('div', { class: 'dr-head' }, h('span', { class: 'dr-day' }, 'Ready · no day yet'), h('span', { class: 'dr-n' }, waitingDay.length + (waitingDay.length === 1 ? ' post' : ' posts'))),
+      h('div', { class: 'dr-head' }, h('span', { class: 'dr-day' }, 'Posts · no day yet'), h('span', { class: 'dr-n' }, waitingDay.length + (waitingDay.length === 1 ? ' post' : ' posts'))),
       h('div', { class: 'dr-strip', 'data-scroll': 'day:wait' }, waitingDay.map(postSquare)),
       h('div', { class: 'small faint', style: 'margin:6px 12px 0' }, 'Hold one and drag it onto its day.')) : null,
     h('button', { type: 'button', class: 'pastbtn' + (showPast ? ' hide' : ''), onclick: () => { S.ui.calPast = showPast ? 0 : 1; render(); } },
@@ -5593,7 +5770,8 @@ function finishedView(dest) {
   const items = (st.finished || []).filter((w) => w.dest === dest);
   const outName = dest === 'Blog' ? 'Posted' : 'Archived';
   const sub = S.ui.finSeg === dest + ':out' ? 'out' : 'in';
-  const shown = items.filter((w) => (sub === 'out' ? !!w.out : !w.out)).filter((w) => sub === 'in' || listMatch('fin:' + dest, w.id + ' ' + w.name + ' ' + w.by.join(' ')));
+  const shown = sortBy(items.filter((w) => (sub === 'out' ? !!w.out : !w.out)).filter((w) => sub === 'in' || listMatch('fin:' + dest, w.id + ' ' + w.name + ' ' + w.by.join(' '))),
+    'fin', (w) => ({ changed: [w.approvedAt, w.outAt].filter(Boolean).sort().pop(), created: w.approvedAt, name: firstLine(w.name) }), POST_SORTS);
   const can = admin || (dest === 'Blog' && S.me.blog);
   const nOut = items.filter((w) => w.out).length;
   const label = { Blog: 'Blog', External: 'External', Campaign: 'Campaigns' }[dest];
@@ -5602,7 +5780,8 @@ function finishedView(dest) {
   return h('div', null,
     h('div', { class: 'subtabs', role: 'group' },
       h('button', { type: 'button', class: 'chip' + (sub === 'in' ? ' on' : ''), onclick: () => subGo({ finSeg: '' }) }, label, items.length - nOut ? h('span', { class: 'n' }, String(items.length - nOut)) : null),
-      h('button', { type: 'button', class: 'chip' + (sub === 'out' ? ' on' : ''), onclick: () => subGo({ finSeg: dest + ':out' }) }, outName, nOut ? h('span', { class: 'n' }, String(nOut)) : null)),
+      h('button', { type: 'button', class: 'chip' + (sub === 'out' ? ' on' : ''), onclick: () => subGo({ finSeg: dest + ':out' }) }, outName, nOut ? h('span', { class: 'n' }, String(nOut)) : null),
+      h('span', { class: 'sp' }), sortBox('fin', POST_SORTS)),
     sub === 'out' ? [listSearch('fin:' + dest, 'Search ' + outName.toLowerCase() + '…'), h('div', { class: 'small muted', style: 'margin:0 2px 8px' }, 'Open one to see it all, or send it back to the team for a change.')] : null,
     shown.length ? h('div', { class: 'fcards' }, shown.map((w) => finishedCard(w, can))) : h('div', { class: 'empty' }, empty));
 }
@@ -6119,7 +6298,7 @@ function rhythmCellSheet(d, p, o) {
   // Without a day yet: approved ones, and ones still waiting for the OK (they stay in Ready until it).
   const ready = readyPosts().concat(draftPosts().filter((c) => !c.publishDate));
   const can = isAdmin() && d >= S.state.today;
-  const pick = () => openSheet('Ready posts · ' + p + ', ' + dayShort(d), ready.length ? h('div', { class: 'list' }, ready.map((c) => h('div', { class: 'lrow', style: 'cursor:default' },
+  const pick = () => openSheet('Posts · ' + p + ', ' + dayShort(d), ready.length ? h('div', { class: 'list' }, ready.map((c) => h('div', { class: 'lrow', style: 'cursor:default' },
     h('div', { class: 'main-col' }, h('div', { class: 't', dir: 'auto' }, firstLine(c.idea) || c.id), h('div', { class: 's' }, dots(c.type, c.status === 'Draft' ? 'needs approval' : postNeedsYou(c) ? 'needs ' + missingText(c) : '✓ ready'))),
     h('button', { class: 'btn small primary', onclick: (e) => schedulePostTo(c, d, p, e.currentTarget) }, 'Put it here'))))
     : h('div', { class: 'empty' }, 'No ready posts right now.'));
@@ -6133,7 +6312,7 @@ function rhythmCellSheet(d, p, o) {
     can ? [h('div', { class: 'section' }, h('h2', null, x.posts.length || x.plan.length ? 'Add another' : 'Fill this day')),
       h('div', { class: 'choices' },
         h('button', { type: 'button', class: 'choice', disabled: !ready.length, onclick: pick }, icon('calendar'), h('b', null, 'A ready post'),
-          h('span', null, ready.length ? ready.length + ' waiting in Ready' : 'None waiting right now')),
+          h('span', null, ready.length ? ready.length + ' waiting in Posts' : 'None waiting right now')),
         h('button', { type: 'button', class: 'choice', onclick: () => quickTaskSheet({ postDate: d, postPlatform: p }) }, icon('tasks'), h('b', null, 'A task for someone'),
           h('span', null, 'It goes on their board; the post lands here when it\'s approved')))] : null),
   editFoot(null), { replace: o.replace, rebuild: () => rhythmCellSheet(d, p, { replace: true }) });
@@ -6421,7 +6600,7 @@ function calSheet(key, ideaId, o) {
     : missed ? h('div', { class: 'note gold' }, h('div', { class: 't' }, 'Its day passed. Did it go out?'),
       h('div', { class: 'row', style: 'margin-top:6px' },
         h('button', { class: 'btn good small', onclick: () => calMove(c, 'published') }, '✓ Posted'),
-        h('button', { class: 'btn small', onclick: () => calMove(c, 'ready') }, '↩ Back to Ready')))
+        h('button', { class: 'btn small', onclick: () => calMove(c, 'ready') }, '↩ Back to Posts')))
     : c.status === 'Published' ? h('div', { class: 'note green' }, h('div', { class: 't' }, '✓ Posted' + (c.publishedAt ? ' · ' + fmtDT(c.publishedAt) : '')),
       h('div', { class: 'row', style: 'margin-top:6px;flex-wrap:wrap' }, h('button', { class: 'btn tiny', onclick: () => calMove(c, 'unpublish') }, '↩ It didn\'t go out'), backToTasks(c)),
       // It stays a post; a copy of it can be a campaign or a story (approved, with the same files).
@@ -6429,7 +6608,7 @@ function calSheet(key, ideaId, o) {
         h('button', { class: 'btn tiny', onclick: (e) => copyPostAs(e.currentTarget, c, 'Campaign') }, '⧉ Copy as a campaign'),
         h('button', { class: 'btn tiny', onclick: (e) => copyPostAs(e.currentTarget, c, 'Story') }, '⧉ Copy as a story')))
     : c.status === 'Cancelled' ? h('div', { class: 'note' }, h('div', { class: 't' }, 'Deleted'),
-      h('div', { class: 'row', style: 'margin-top:6px;flex-wrap:wrap' }, h('button', { class: 'btn tiny', onclick: () => calMove(c, 'ready') }, '↩ Back to Ready'), backToTasks(c)))
+      h('div', { class: 'row', style: 'margin-top:6px;flex-wrap:wrap' }, h('button', { class: 'btn tiny', onclick: () => calMove(c, 'ready') }, '↩ Back to Posts'), backToTasks(c)))
     : null;
 
   // What it still needs, ticked off; Approve is Orwah's OK (Draft → Final). The day is up to him: with one it goes on the
@@ -6437,13 +6616,13 @@ function calSheet(key, ideaId, o) {
   const missing = c ? postMissing(c) : [];
   const inWork = c && postInWork(c);
   const ideaTasks = c ? S.state.tasks.filter((t) => t.id === c.id && !t.cancelled) : [];
-  const approveLabel = () => (f.publishDate ? '✓ Approve · on the calendar ' + dayShort(f.publishDate) : '✓ Approve · it waits in Ready (no day yet)');
+  const approveLabel = () => (f.publishDate ? '✓ Approve · on the calendar ' + dayShort(f.publishDate) : '✓ Approve · it waits in Posts (no day yet)');
   const approveBtn = c && c.status === 'Draft' && !inWork ? h('button', { type: 'button', class: 'btn good block', style: 'margin-top:12px;min-height:46px',
     onclick: (e) => run(e.currentTarget, 'cal.save', Object.assign({}, f, { status: 'Final', capEdits: undefined, captions: f.capEdits && Object.keys(f.capEdits).length ? f.capEdits : undefined }),
-      c.id + (f.publishDate ? ' approved · on the calendar ' + dayShort(f.publishDate) : ' approved · in Ready'), { keepSheet: true })
+      c.id + (f.publishDate ? ' approved · on the calendar ' + dayShort(f.publishDate) : ' approved · in Posts'), { keepSheet: true })
       // Everything on the page went with it: drawn again from what's saved (nothing left unsaved).
       .then((r) => { if (r && topSheet() && topSheet().opts.reopen && topSheet().opts.reopen.key === c.key) calSheet(c.key, null, { replace: true, back: o.back }); }) }, approveLabel()) : null;
-  const dayBox = c ? dateField(f.publishDate, (v) => { f.publishDate = v; if (approveBtn) approveBtn.textContent = approveLabel(); }, { anyDay: true, clearable: true, placeholder: 'No day yet (it waits in Ready)' }) : null;
+  const dayBox = c ? dateField(f.publishDate, (v) => { f.publishDate = v; if (approveBtn) approveBtn.textContent = approveLabel(); }, { anyDay: true, clearable: true, placeholder: 'No day yet (it waits in Posts)' }) : null;
   const ready = c && c.status !== 'Published' && c.status !== 'Cancelled' ? h('div', { class: 'pcard', style: 'margin-top:0;margin-bottom:12px' },
     inWork ? h('div', { class: 'note', style: 'margin-bottom:10px' }, h('div', { class: 't' }, 'Back with the team'),
       h('div', { class: 'small' }, ideaTasks.filter(isOpen).map((t) => (taskParts(t).part || t.task) + ' · ' + t.assignee).join(', ') + '. It comes back for your OK once that\'s approved.')) : null,
@@ -6456,13 +6635,14 @@ function calSheet(key, ideaId, o) {
       const okk = missing.indexOf(k) < 0;
       return h('div', { class: 'chk ' + (okk ? 'ok' : 'todo') }, h('span', { class: 'cb' }, okk ? '✓' : '!'), h('b', { style: 'font-weight:600' }, k), h('span', { class: 'cv', dir: 'auto' }, v));
     })),
-    field('Day', dayBox, 'Optional. With a day it goes on the calendar (once approved); without one it waits in Ready.'),
+    field('Day', dayBox, 'Optional. With a day it goes on the calendar (once approved); without one it waits in Posts.'),
     approveBtn,
-    c.status === 'Final' && c.publishDate && !missed ? h('button', { type: 'button', class: 'btn block', style: 'margin-top:12px', onclick: () => calMove(c, 'ready') }, '↩ Back to Ready (take it off the calendar)') : null,
+    c.status === 'Final' && c.publishDate && !missed ? h('button', { type: 'button', class: 'btn block', style: 'margin-top:12px', onclick: () => calMove(c, 'ready') }, '↩ Back to Posts (take it off the calendar)') : null,
     ideaTasks.length && !inWork ? h('button', { type: 'button', class: 'btn block', style: 'margin-top:8px', onclick: () => reworkSheet(c, ideaTasks) }, '↩ Back to tasks (change the media, the cover…)') : null) : null;
   const body = h('div', null,
     c ? [h('div', { class: 'pk' }, icon(kindIcon(c.type)), dots(c.type, c.id)), h('h1', { class: 'ptitle', dir: 'auto', style: 'margin-bottom:12px' }, firstLine(c.idea) || c.id),
-      h('div', { class: 'ptags', style: 'margin:-2px 0 12px' }, postStateTag(c), coverMissing(c) ? h('span', { class: 'st orange' }, coverMissing(c)) : null)] : ideaSel,
+      h('div', { class: 'ptags', style: 'margin:-2px 0 12px' }, postStateTag(c), coverMissing(c) ? h('span', { class: 'st orange' }, coverMissing(c)) : null,
+        c.status !== 'Cancelled' ? h('button', { type: 'button', class: 'btn small', 'data-nodirty': '1', onclick: (e) => sharePost(e.currentTarget, S.state.calendar.find((x) => x.key === c.key) || c) }, icon('share'), 'Share') : null)] : ideaSel,
     ready,
     state,
     slotsBox,
@@ -6483,12 +6663,12 @@ function calSheet(key, ideaId, o) {
     }
     const edits = f.capEdits && Object.keys(f.capEdits).length ? f.capEdits : null;
     // Where it went, in its words.
-    const went = c && postInWork(c) ? 'Saved' : f.status === 'Draft' ? 'Saved · it\'s in Ready → Needs approval'
-      : f.status !== 'Final' ? 'Saved' : !f.publishDate ? 'Saved · it\'s in Ready'
+    const went = c && postInWork(c) ? 'Saved' : f.status === 'Draft' ? 'Saved · it\'s in Posts'
+      : f.status !== 'Final' ? 'Saved' : !f.publishDate ? 'Saved · it\'s in Posts'
       : f.publishDate < S.state.today ? 'Saved · its day passed: Calendar → Past week' : 'Saved · on the calendar ' + dayShort(f.publishDate);
     run(btn, 'cal.save', Object.assign({}, f, { capEdits: undefined, postLinks: undefined, captions: edits || undefined }), went);
   };
-  const del = c && c.status !== 'Cancelled' ? () => ask('Delete ' + c.id + ' "' + firstLine(c.idea || '').slice(0, 40) + '"? It goes to Ready → Deleted (you can bring it back).', 'Delete', true).then((ok) => { if (ok) calMove(c, 'cancel'); }) : null;
+  const del = c && c.status !== 'Cancelled' ? () => ask('Delete ' + c.id + ' "' + firstLine(c.idea || '').slice(0, 40) + '"? It goes to Posts → Deleted (you can bring it back).', 'Delete', true).then((ok) => { if (ok) calMove(c, 'cancel'); }) : null;
   openSheet(c ? c.id + ' · Post' : 'New post', body, editFoot(onSave, del, { deleteLabel: 'Delete post', dirty: !c }),
     c ? { page: true, back: o.back || 'Back', replace: o.replace, rebuild: () => calSheet(key, null, { replace: true, back: o.back }), reopen: { k: 'post', key } } : {});
   if (!c && f.id) usual(); // opened from an idea: its type's platforms (once open, so its caption boxes follow)

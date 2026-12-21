@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- A shared post (Share in the KATAL Team app): its media and captions, for whoever publishes it. No sign-in. The page
+     only reads the one post its link names; everything it shows is put in as text, never as markup. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://drive.google.com https://*.googleusercontent.com data:; frame-src https://drive.google.com; connect-src https://gsalqgczyoekswljfemz.supabase.co; base-uri 'none'; form-action 'none'">
+<title>KATAL · Post</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+  :root { --ink: #14213d; --muted: #5c677d; --line: #e3e7ee; --bg: #f5f7fa; --card: #fff; --navy: #1d3557; --gold: #b08d57; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--navy); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; }
+  header .brand { font-size: 12px; letter-spacing: .14em; opacity: .75; }
+  header h1 { margin: 4px 0 0; font-size: 20px; line-height: 1.3; }
+  header .id { font-size: 13px; opacity: .75; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 14px calc(40px + env(safe-area-inset-bottom)); }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 2px 10px; display: flex; align-items: center; gap: 8px; }
+  h2 .sp { flex: 1; }
+  .media { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .m { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .m .pic { aspect-ratio: 4 / 5; background: #eef1f5; display: grid; place-items: center; }
+  .m img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .m iframe { width: 100%; aspect-ratio: 9 / 16; border: 0; display: block; background: #000; }
+  .m .bar { display: flex; gap: 8px; padding: 8px 10px; align-items: center; font-size: 13px; color: var(--muted); }
+  .m .bar .sp { flex: 1; }
+  a.btn, button.btn { appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+  button.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .cap { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .cap .pf { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .cap .pf .sp { flex: 1; }
+  .part + .part { margin-top: 12px; }
+  .part .lbl { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .part .lbl .sp { flex: 1; }
+  .txt { white-space: pre-wrap; word-break: break-word; unicode-bidi: plaintext; }
+  .note { text-align: center; color: var(--muted); padding: 60px 20px; }
+  .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<header><div class="brand">KATAL PROPERTY</div><h1 id="name">Loading…</h1><div class="id" id="pid"></div></header>
+<main id="main"><div class="note">Loading the post…</div></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function () {
+  'use strict';
+  var TEST = /[?&]test=1\b/.test(location.search);
+  var API = 'https://gsalqgczyoekswljfemz.supabase.co/functions/v1/' + (TEST ? 'api-test' : 'api');
+  var token = (location.hash || '').replace(/^#/, '');
+  var main = document.getElementById('main');
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'onclick') n.addEventListener('click', attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function toast(t) {
+    var x = document.getElementById('toast');
+    x.textContent = t; x.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { x.classList.remove('on'); }, 1600);
+  }
+  function copy(text) {
+    var done = function () { toast('Copied'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() {
+      var ta = el('textarea', {}); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('Couldn\'t copy'); }
+      ta.remove();
+    }
+  }
+  function fail(text) {
+    document.getElementById('name').textContent = 'KATAL · Post';
+    main.textContent = '';
+    main.appendChild(el('div', { class: 'note', text: text }));
+  }
+  /** A Drive file's ID, or '' for any other link. */
+  function driveId(u) {
+    var m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/.exec(String(u || ''));
+    return m ? m[1] : '';
+  }
+  function safeUrl(u) { return /^https:\/\//.test(String(u || '')) ? String(u) : ''; }
+
+  function mediaTile(u, i, video, label) {
+    var id = driveId(u);
+    var link = safeUrl(u);
+    var view = id
+      ? (video ? el('iframe', { src: 'https://drive.google.com/file/d/' + id + '/preview', allow: 'autoplay; fullscreen', loading: 'lazy', title: label })
+        : el('div', { class: 'pic' }, [el('img', { src: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1600', alt: label, loading: 'lazy' })]))
+      : el('div', { class: 'pic' }, [el('span', { text: 'Link' })]);
+    return el('div', { class: 'm' }, [view, el('div', { class: 'bar' }, [
+      el('span', { text: label }), el('span', { class: 'sp' }),
+      id ? el('a', { class: 'btn', href: 'https://drive.google.com/uc?export=download&id=' + id, target: '_blank', rel: 'noopener noreferrer', text: 'Download' }) : null,
+      link ? el('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener noreferrer', text: 'Open' }) : null])]);
+  }
+
+  function show(p) {
+    document.title = 'KATAL · ' + p.name;
+    document.getElementById('name').textContent = p.name;
+    document.getElementById('pid').textContent = p.id + (p.type ? ' · ' + p.type : '');
+    main.textContent = '';
+    var files = (p.files || []).filter(safeUrl);
+    var video = p.type === 'Video';
+    main.appendChild(el('h2', { text: files.length > 1 ? 'Media · ' + files.length + ' files, in order' : 'Media' }));
+    if (files.length) main.appendChild(el('div', { class: 'media' }, files.map(function (u, i) {
+      return mediaTile(u, i, video, files.length > 1 ? String(i + 1) + ' of ' + files.length : (video ? 'Video' : 'Image'));
+    })));
+    else main.appendChild(el('div', { class: 'cap', text: 'No media yet.' }));
+    if (safeUrl(p.cover)) {
+      main.appendChild(el('h2', { text: 'Cover' }));
+      main.appendChild(el('div', { class: 'media' }, [mediaTile(p.cover, 0, false, 'Cover')]));
+    }
+    var caps = p.captions || [];
+    var all = caps.map(function (c) {
+      return '— ' + c.platform + ' —\n' + c.parts.map(function (x) { return (c.parts.length > 1 ? x.label + ':\n' : '') + x.text; }).join('\n\n');
+    }).join('\n\n');
+    main.appendChild(el('h2', {}, [el('span', { text: 'Captions' }), el('span', { class: 'sp' }),
+      caps.length ? el('button', { class: 'btn primary', type: 'button', text: 'Copy all', onclick: function () { copy(all); } }) : null]));
+    if (!caps.length) main.appendChild(el('div', { class: 'cap', text: 'No caption yet.' }));
+    caps.forEach(function (c) {
+      main.appendChild(el('div', { class: 'cap' }, [el('div', { class: 'pf' }, [el('span', { text: c.platform })])].concat(c.parts.map(function (x) {
+        return el('div', { class: 'part' }, [
+          el('div', { class: 'lbl' }, [el('span', { text: x.label }), el('span', { class: 'sp' }),
+            el('button', { class: 'btn', type: 'button', text: 'Copy', onclick: function () { copy(x.text); } })]),
+          el('div', { class: 'txt', dir: 'auto', text: x.text })]);
+      }))));
+    });
+    main.appendChild(el('footer', { text: 'Shared from the KATAL Team app. Only this post is on this page.' }));
+  }
+
+  if (!/^[a-f0-9]{64}$/.test(token)) { fail('This link is not complete. Ask for it again.'); return; }
+  fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', 'x-region': 'ap-south-1' }, body: JSON.stringify({ action: 'share.view', payload: { token: token } }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) { if (res && res.ok) show(res.data); else fail((res && res.error) || 'This link doesn\'t work any more.'); })
+    .catch(function () { fail('Couldn\'t load the post. Check the connection and try again.'); });
+})();
+</script>
+</body>
+</html>
