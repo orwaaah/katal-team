@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KATAL">
 <meta name="format-detection" content="telephone=no">
-<script>window.KATAL_PWA = true; window.KATAL_VERSION = '359f5845483f';</script>
+<script>window.KATAL_PWA = true; window.KATAL_VERSION = '8f87d3480e6a';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1031,11 +1031,34 @@ body.dragging-now, body.dragging-now * { cursor: grabbing !important; user-selec
 .sc-n { position: absolute; right: 6px; top: 6px; background: rgba(0,0,0,.6); color: #fff; font-size: 11.5px; font-weight: 650; border-radius: 6px; padding: 1px 6px; }
 .sc-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .sc-code { font-size: 11.5px; color: var(--muted); }
+.sc-dates { font-size: 11.5px; color: var(--faint); line-height: 1.35; }
+.sh-day { font-size: 13px; font-weight: 650; color: var(--muted); margin: 14px 0 8px; }
+.sh-day:first-child { margin-top: 2px; }
 .sc-note { font-size: 12.5px; color: var(--red); background: var(--red-bg); border-radius: 8px; padding: 5px 7px; }
 .sc-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .sc-check { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-align: left; }
 div.sc-check { cursor: default; }
 .sc-acts .btn { flex: 1 0 auto; }
+/* The picture viewer (Dec 2026): the whole screen, black; zoom, move, swipe between the pictures; one tap hides the bars. */
+#layer .overlay.iv-ov { background: #000; }
+.sheet.iview { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; background: #000; box-shadow: none; animation: fade .15s ease; }
+#layer .overlay.closing .sheet.iview { animation: fadeout .15s ease forwards; }
+.sheet.iview > .grab { display: none; }
+.sheet.iview > .sheet-head { position: absolute; top: 0; left: 0; right: 0; z-index: 4; border: 0; color: #fff; padding: calc(10px + env(safe-area-inset-top)) 12px 22px 16px; background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,0)); transition: opacity .2s; }
+.sheet.iview > .sheet-head .icon-btn { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.25); color: #fff; }
+.sheet.iview > .sheet-body { flex: 1; padding: 0; overflow: hidden; position: relative; }
+.iv { position: absolute; inset: 0; }
+.iv-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: zoom-in; }
+.iv-stage.zoomed { cursor: grab; }
+.iv-stage img { position: absolute; max-width: none; max-height: none; pointer-events: none; -webkit-user-drag: none; visibility: hidden; }
+.iv-msg { position: absolute; inset: 0; display: grid; place-items: center; color: #ccc; padding: 24px; text-align: center; }
+.iv-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; width: 68px; height: 68px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.iv-play svg { width: 32px; height: 32px; }
+.iv .gal-nav { z-index: 3; transition: opacity .2s; }
+.iv-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 22px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.65)); transition: opacity .2s; }
+.iv-bar .fchip { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.25); color: #fff; }
+.iv-n { color: #fff; font-size: 13px; margin-right: auto; }
+.sheet.iview.bare > .sheet-head, .sheet.iview.bare .iv-bar, .sheet.iview.bare .gal-nav { opacity: 0; pointer-events: none; }
 @media (min-width: 900px) { .psq { width: 170px; } }
 </style>
 </head>
@@ -2039,12 +2062,13 @@ function destLabel(d) { return (DESTS.find((x) => x[0] === d) || [d, d])[1]; }
 /** The kinds of work (a video, a design…): the idea types that aren't a destination of their own. */
 function kindsList() { return (S.state.types || []).filter((x) => x !== 'Blog' && x !== 'Campaign'); }
 /*
- * Content types (educational, entertaining…: the list is in More → App) are for posts only: social media work that is
- * a video or a design. Not a story, a blog, a campaign or external work. Besides the list there is always "Other";
- * nothing picked is "No category". Once picked it shows on the card from the task to the post; changed at any point.
+ * Content types (educational, entertaining…: the list is in More → App) are for every kind of work (Dec 2026): a post,
+ * a story task, a blog, a campaign, work outside social media. Not a story added on its own in Stories, nor a personal
+ * task. Besides the list there is always "Other"; nothing picked is "No category". Once picked it shows on the card from
+ * the task to the post; changed at any point.
  */
 const CT_OTHER = 'Other';
-function takesCt(x) { return !!x && !x.personal && !!x.type && destOf(x) === 'Social'; }
+function takesCt(x) { return !!x && !x.personal && !!x.type; }
 function ctOptions(cur) {
   const list = (S.state.contentTypes || []).filter((x) => x !== CT_OTHER);
   if (cur && cur !== CT_OTHER && list.indexOf(cur) < 0) list.push(cur); // a type taken off the list since: still shown as it is
@@ -2640,7 +2664,7 @@ function fileLink(url, ctx, label) {
 function filesLink(files, ctx, label) {
   files = (files || []).filter(Boolean);
   if (files.length <= 1) return fileLink(files[0], ctx, label);
-  return h('button', { type: 'button', class: 'fchip view', onclick: (e) => { e.stopPropagation(); previewSheet(files[0], Object.assign({}, ctx, { files, index: 0 })); } },
+  return h('button', { type: 'button', class: 'fchip view', onclick: (e) => { e.stopPropagation(); openPic(files[0], files, 0, ctx); } },
     icon('eye'), 'View ' + files.length + ' images');
 }
 
@@ -2749,6 +2773,7 @@ function previewSheet(url, ctx) {
       files ? h('div', { class: 'gal-dots', 'aria-label': (at + 1) + ' of ' + files.length }, files.map((_, i) => h('i', { class: i === at ? 'on' : '' }))) : null,
       h('div', { class: 'files', style: 'margin-bottom:6px' },
         files ? h('span', { class: 'small muted', style: 'margin-right:auto' }, (at + 1) + ' / ' + files.length) : null,
+        video ? null : h('button', { type: 'button', class: 'fchip', onclick: () => imageViewer(files || [cur], files ? at : 0, Object.assign({}, ctx, { noComments: true })) }, icon('expand'), 'Full screen'),
         h('button', { type: 'button', class: 'fchip', onclick: (e) => downloadOne(fid, e.currentTarget) }, 'Download'),
         h('a', { class: 'fchip', href: cur, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Drive ↗')),
       id ? commentsBox(id, { title: false, video, file: cur, pin: video ? null : pin, onDraw: drawPins }) : null);
@@ -2773,6 +2798,168 @@ function previewSheet(url, ctx) {
   const entry = openSheet(ctx.title || (id ? id + ' · ' : '') + (ctx.video ? 'Video' : files ? 'Images' : 'File'), box, null, { cls: 'preview', link: ctx.link || null });
   if (files) document.addEventListener('keydown', keys);
   requestAnimationFrame(() => { const v = box.querySelector('.pv-frame'); if (v) { const img = v.querySelector('img'); if (img && img.complete) fitPreviewImg(v, img); } });
+}
+/** A tap on a picture: pictures open in the viewer (full screen, zoom, swipe); a video's work opens the player. */
+function openPic(u, all, i, ctx) {
+  ctx = ctx || {};
+  const list = all && all.length ? all : [u];
+  if (ctx.video) { previewSheet(u, Object.assign({}, ctx, list.length > 1 ? { files: list, index: i || 0 } : {})); return; }
+  imageViewer(list, all && all.length ? i || 0 : 0, ctx);
+}
+/**
+ * Pictures on the whole screen (Dec 2026), from anywhere in the app: the picture at its full size, fitted to the
+ * screen. Pinch, double tap or the mouse wheel zooms; a drag moves it; a swipe, ‹ ›, or the arrow keys go to the next
+ * one; one tap hides the bars. Comments (pins on a spot) open the usual preview at that picture; a video plays there.
+ */
+function imageViewer(list, index, ctx) {
+  ctx = ctx || {};
+  const files = (list || []).filter((u) => driveIdOf(u));
+  if (!files.length) { if (list && list[0]) window.open(list[0], '_blank', 'noopener'); return; }
+  let at = Math.min(Math.max(0, index || 0), files.length - 1);
+  const plain = (u) => u.replace(/#video$/, '');
+  const isVid = (u) => /#video$/.test(u) || fileKinds.get(driveIdOf(u)) === 'video';
+  const box = h('div', { class: 'iv' });
+  let entry = null;
+  const draw = () => {
+    const cur = files[at];
+    const fid = driveIdOf(cur);
+    const vid = isVid(cur);
+    const stage = h('div', { class: 'iv-stage' });
+    const img = h('img', { alt: files.length > 1 ? 'Image ' + (at + 1) + ' of ' + files.length : 'Image', draggable: 'false' });
+    stage.append(img);
+    const comments = () => previewSheet(plain(cur), Object.assign({}, ctx, files.length > 1 ? { files: files.map(plain), index: at } : { files: null }));
+    fill(box, stage,
+      vid ? h('button', { type: 'button', class: 'iv-play', 'aria-label': 'Play the video', onclick: () => previewSheet(plain(cur), Object.assign({}, ctx, { video: true, files: null })) }, icon('play')) : null,
+      files.length > 1 ? [h('button', { type: 'button', class: 'gal-nav l', 'aria-label': 'Previous image', disabled: at === 0 ? true : null, onclick: () => go(at - 1) }, '‹'),
+        h('button', { type: 'button', class: 'gal-nav r', 'aria-label': 'Next image', disabled: at === files.length - 1 ? true : null, onclick: () => go(at + 1) }, '›')] : null,
+      h('div', { class: 'iv-bar' },
+        files.length > 1 ? h('span', { class: 'iv-n' }, (at + 1) + ' / ' + files.length) : null,
+        ctx.id && !ctx.noComments && ctx.id !== 'Stories' && ctx.id !== 'Plan' ? h('button', { type: 'button', class: 'fchip', onclick: comments }, icon('comment'), 'Comments') : null,
+        h('button', { type: 'button', class: 'fchip', onclick: (e) => downloadOne(fid, e.currentTarget) }, icon('download'), 'Download'),
+        h('a', { class: 'fchip', href: plain(cur), target: '_blank', rel: 'noopener noreferrer' }, 'Drive ↗')));
+    zoomPic(stage, img, {
+      onTap: () => { if (entry) entry.sheet.classList.toggle('bare'); },
+      canSwipe: (dir) => at + dir >= 0 && at + dir < files.length,
+      onSwipe: (dir) => go(at + dir)
+    });
+    img.onerror = () => fill(stage, h('div', { class: 'iv-msg' }, 'No preview for this file. Open it in Drive.'));
+    img.src = CFG.driveWeb + '/thumbnail?id=' + fid + '&sz=w2000';
+    // A file not known to be a video: Drive is asked once; a video gets its play button.
+    if (!vid && !fileKinds.has(fid)) {
+      fileKinds.set(fid, '');
+      mediaToken().then((m) => gapi('/drive/v3/files/' + encodeURIComponent(fid) + '?fields=mimeType', {}, m.token)).then((meta) => {
+        fileKinds.set(fid, /^video\//.test(meta.mimeType || '') ? 'video' : 'other');
+        if (fileKinds.get(fid) === 'video' && box.isConnected && files[at] === cur) draw();
+      }).catch(() => { fileKinds.delete(fid); });
+    }
+  };
+  const go = (i) => { if (i < 0 || i >= files.length || i === at) return; at = i; draw(); };
+  const keys = (e) => {
+    if (!box.isConnected) { document.removeEventListener('keydown', keys); return; }
+    if (topSheet() !== entry || isTyping()) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
+  };
+  draw();
+  entry = openSheet(ctx.title || (ctx.id ? ctx.id + ' · ' : '') + (files.length > 1 ? 'Images' : 'Image'), box, null, { cls: 'iview', link: ctx.link || null });
+  entry.ov.classList.add('iv-ov');
+  document.addEventListener('keydown', keys);
+}
+/**
+ * Fits a picture to its box and lets it zoom (pinch, double tap, wheel) and move (drag). Not zoomed, a sideways drag
+ * is a swipe to the next picture (o.canSwipe, o.onSwipe); a single tap calls o.onTap.
+ */
+function zoomPic(box, img, o) {
+  const MAX = 6;
+  let s = 1, tx = 0, ty = 0, W = 0, H = 0, fw = 0, fh = 0, sw = 0, ready = false;
+  const measure = () => {
+    W = box.clientWidth; H = box.clientHeight;
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !nh || !W || !H) return false;
+    const k = Math.min(W / nw, H / nh);
+    fw = nw * k; fh = nh * k;
+    return true;
+  };
+  const draw = () => {
+    if (!ready) return;
+    const iw = fw * s, ih = fh * s;
+    tx = iw <= W ? (W - iw) / 2 : Math.min(0, Math.max(W - iw, tx));
+    ty = ih <= H ? (H - ih) / 2 : Math.min(0, Math.max(H - ih, ty));
+    img.style.cssText = 'visibility:visible;left:' + (tx + sw) + 'px;top:' + ty + 'px;width:' + iw + 'px;height:' + ih + 'px';
+    box.classList.toggle('zoomed', s > 1.01);
+  };
+  const zoomAt = (ns, cx, cy) => {
+    ns = Math.min(MAX, Math.max(1, ns));
+    const qx = (cx - tx) / s, qy = (cy - ty) / s;
+    s = ns; tx = cx - s * qx; ty = cy - s * qy;
+    draw();
+  };
+  const onLoad = () => { if (measure()) { if (!ready) { ready = true; s = 1; } draw(); } };
+  img.addEventListener('load', onLoad);
+  const onResize = () => { if (!box.isConnected) { removeEventListener('resize', onResize); return; } if (ready && measure()) draw(); };
+  addEventListener('resize', onResize);
+  requestAnimationFrame(() => { if (img.complete && img.naturalWidth) onLoad(); });
+
+  const pts = new Map();
+  let prev = null, moved = 0, multi = false, downAt = 0, lastTap = null, tapT = 0;
+  const at = (e) => { const r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const mid = () => {
+    const a = Array.from(pts.values());
+    return a.length > 1 ? { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) } : { x: a[0].x, y: a[0].y, d: 0 };
+  };
+  box.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { box.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+    pts.set(e.pointerId, at(e));
+    if (pts.size === 1) { moved = 0; multi = false; downAt = Date.now(); sw = 0; } else { multi = true; sw = 0; }
+    prev = mid();
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId) || !ready) return;
+    pts.set(e.pointerId, at(e));
+    const m = mid();
+    moved += Math.hypot(m.x - prev.x, m.y - prev.y);
+    if (pts.size > 1 && prev.d) {
+      const ns = Math.min(MAX, Math.max(1, s * m.d / prev.d));
+      const qx = (prev.x - tx) / s, qy = (prev.y - ty) / s;
+      s = ns; tx = m.x - s * qx; ty = m.y - s * qy;
+    } else if (s <= 1.01 && !multi) sw += m.x - prev.x; // not zoomed: a sideways swipe
+    else { tx += m.x - prev.x; ty += m.y - prev.y; }
+    draw();
+    prev = m;
+  });
+  const tap = (p) => {
+    const now = Date.now();
+    if (lastTap && now - lastTap.t < 300 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 40) {
+      clearTimeout(tapT); lastTap = null;
+      zoomAt(s > 1.01 ? 1 : 2.5, p.x, p.y);
+      return;
+    }
+    lastTap = { t: now, x: p.x, y: p.y };
+    tapT = setTimeout(() => { lastTap = null; if (o.onTap) o.onTap(); }, 300);
+  };
+  const up = (e) => {
+    if (!pts.delete(e.pointerId)) return;
+    if (pts.size) { prev = mid(); return; }
+    if (sw) {
+      const dir = sw < 0 ? 1 : -1;
+      const far = Math.abs(sw) > 60;
+      sw = 0;
+      if (far && o.canSwipe && o.canSwipe(dir)) { o.onSwipe(dir); return; }
+      draw();
+      return;
+    }
+    if (e.type === 'pointerup' && !multi && moved < 10 && Date.now() - downAt < 400) tap(at(e));
+  };
+  box.addEventListener('pointerup', up);
+  box.addEventListener('pointercancel', up);
+  box.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (!ready) return;
+    const p = at(e);
+    const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
+    zoomAt(s * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002)), p.x, p.y);
+  }, { passive: false });
+  box.addEventListener('gesturestart', (e) => e.preventDefault());
 }
 /* ----- The app's own video player. Drive's player puts big buttons over the video; this one has a slim bar under it. ----- */
 const VIDEO_MAX_LOAD = 150 * 1024 * 1024; // bigger files play in Drive's player
@@ -4178,7 +4365,7 @@ function taskPage(key, o) {
     !t.cancelled && t.linkRole !== 'Cover' && coverButton(t.id, t.type) ? h('div', { class: 'row', style: 'margin-top:10px' }, coverButton(t.id, t.type)) : null,
     liveBox(() => checkNote(S.state.tasks.find((x) => x.key === t.key) || t)),
     // What kind of content the post is: whoever uploads picks it here (the admin and whoever made the task, at any point).
-    takesCt(t) && !t.cancelled && ctCan(t) ? h('div', { class: 'pcard' }, field('Content type', ctSelect(t), 'What kind of post this is. It shows on its card, up to the post.')) : null,
+    takesCt(t) && !t.cancelled && ctCan(t) ? h('div', { class: 'pcard' }, field('Content type', ctSelect(t), 'What kind of content this is. It shows on its card, from the task to where it goes.')) : null,
     filesBox ? [h('div', { class: 'psec' }, h('h2', null, 'Files'), files.length ? h('span', { class: 'n' }, String(files.length)) : null), h('div', { class: 'pcard', style: 'margin-top:0' }, filesBox)] : null,
     postStrip(t),
     briefBox || more || t.reference ? [h('div', { class: 'psec' }, h('h2', null, 'Brief')),
@@ -4284,7 +4471,7 @@ function fileTiles(files, ctx) {
   return [
     shown.length ? h('div', { class: 'tiles' }, shown.map((u, i) => h('button', {
       type: 'button', class: 'tile', 'aria-label': ctx.video ? 'Play the video' : 'View ' + (drive.length > 1 ? 'image ' + (i + 1) : 'the file'),
-      onclick: (e) => { e.stopPropagation(); previewSheet(u, Object.assign({}, ctx, drive.length > 1 ? { files: drive, index: i } : {})); }
+      onclick: (e) => { e.stopPropagation(); openPic(u, drive, i, ctx); }
     },
     h('img', { src: CFG.driveWeb + '/thumbnail?id=' + driveIdOf(u) + '&sz=w300', alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }),
     ctx.video ? h('span', { class: 'play' }, icon('play')) : null,
@@ -4317,7 +4504,7 @@ function filesEditor(files, ctx, onChange) {
       const on = pick && pick.has(u);
       return h('div', { class: 'tile' + (fid ? '' : ' link') + (on ? ' picked' : ''), 'data-u': u },
         h('button', { type: 'button', class: 'tview dragok', 'aria-label': (pick ? (on ? 'Unpick' : 'Pick') : 'View') + ' file ' + (i + 1), 'aria-pressed': pick ? (on ? 'true' : 'false') : null,
-          onclick: (e) => { e.stopPropagation(); if (pick) { if (on) pick.delete(u); else pick.add(u); draw(); return; } if (!fid) { window.open(u, '_blank', 'noopener'); return; } previewSheet(u, Object.assign({ id: ctx.id, video: ctx.video }, drive.length > 1 ? { files: drive, index: drive.indexOf(u) } : {})); } },
+          onclick: (e) => { e.stopPropagation(); if (pick) { if (on) pick.delete(u); else pick.add(u); draw(); return; } if (!fid) { window.open(u, '_blank', 'noopener'); return; } openPic(u, drive, drive.indexOf(u), { id: ctx.id, video: ctx.video }); } },
         fid ? h('img', { src: CFG.driveWeb + '/thumbnail?id=' + fid + '&sz=w300', alt: '', loading: 'lazy', draggable: 'false', onerror: (e) => e.target.remove() }) : h('span', { class: 'lnk' }, 'Link ↗'),
         ctx.video && fid ? h('span', { class: 'play' }, icon('play')) : null),
         files.length > 1 ? h('span', { class: 'n' }, String(i + 1)) : null,
@@ -4720,16 +4907,16 @@ function quickTaskSheet(o) {
     : f.channel === 'Outside' && f.assignedTo === S.me.id
     ? h('div', { class: 'note', style: 'background:var(--purple-bg);border-color:#e1dcf0' }, h('div', { class: 't' }, '🔒 Personal task'),
       admin ? 'Only you will see it.' : 'Only you and the admin will see it.') : null);
-  // What kind of content a social post is (educational, entertaining…), when the list in More → App has any.
+  // What kind of content it is (educational, entertaining…): every kind of work has one.
   const ctBox = h('div');
-  const drawCt = () => fill(ctBox, fd.dest === 'Social' ? ctFormField(f) : null);
+  const drawCt = () => fill(ctBox, ctFormField(f));
   drawCt();
   const prio = h('div', { class: 'prio', role: 'group', 'aria-label': 'Priority' });
   const dayBox = h('div'); // a post day: only for social media
   const drawDay = () => fill(dayBox, o.postDate || fd.dest !== 'Social' ? null
     : field(h('span', null, 'Post day', h('i', null, 'optional')), dateField(f.postDate, (v) => { f.postDate = v; }, { anyDay: true, clearable: true, placeholder: 'When it should go out' })));
   drawDay();
-  const onDest = () => { Object.assign(f, destToFields(fd.dest, fd.kind)); if (fd.dest !== 'Social') { f.postDate = ''; f.contentType = ''; } drawDay(); showHint(); showCover(); drawCt(); };
+  const onDest = () => { Object.assign(f, destToFields(fd.dest, fd.kind)); if (fd.dest !== 'Social') f.postDate = ''; drawDay(); showHint(); showCover(); drawCt(); };
   const drawPrio = () => fill(prio, [['', 'None', '#d8d2c7'], ['High', 'High', 'var(--pr-high)'], ['Medium', 'Medium', 'var(--pr-med)'], ['Low', 'Low', 'var(--pr-low)']].map(([v, l, c]) =>
     h('button', { type: 'button', class: f.priority === v ? 'on' : '', style: '--pc:' + c, onclick: () => { f.priority = v; drawPrio(); } }, h('i'), l)));
   drawPrio();
@@ -4802,7 +4989,7 @@ function ideaCard(i) {
         h('span', { class: 'sp' }), i.execution !== 'Later' ? h('span', { class: 'st ' + (i.execution === 'Approved' ? 'green' : 'faint') }, IDEA_STAGE[ideaStage(i)].label) : null,
         pt ? checkBadge(pt) : null),
       h('div', { class: 'tc-name' }, h('div', { class: 'tc-title', dir: 'auto' }, firstLine(i.idea)), commentMark(i.id)),
-      isPost && ctTag(i) ? h('div', { class: 'tc-ct' }, ctTag(i)) : null,
+      ctTag(i) ? h('div', { class: 'tc-ct' }, ctTag(i)) : null,
       h('div', { class: 'tc-foot' },
         tasks.length && !isPost ? h('span', { class: 'parts' }, tasks.map((t) => { const k = stageOf(t); return h('span', { class: 'part', title: (t.assignee || '') + ' · ' + t.task + ' · ' + stageLabel(k), style: '--sc:' + STAGE[k].c + ';--sbg:' + STAGE[k].bg }, (t.assignee || '?').charAt(0)); }),
           tasks.length === 1 ? h('span', { class: 'pname' }, tasks[0].assignee || '') : null)
@@ -5144,7 +5331,7 @@ function newIdeaAdminSheet() {
 function editIdeaSheet(i) {
   // A post from the team that still waits for the OK: its caption and its files can be put right here too.
   const pt = i.source === 'Post' && i.execution === 'Later' ? postTask(i) : null;
-  const f = { idea: i.idea, caption: pt ? pt.draftCaption || '' : '', files: pt ? (pt.files || []).slice() : [] };
+  const f = { idea: i.idea, caption: pt ? pt.draftCaption || '' : '', files: pt ? (pt.files || []).slice() : [], contentType: i.contentType || '' };
   const fd = destFromFields(i);
   const filesBox = h('div');
   const drawFiles = (touched) => {
@@ -5155,6 +5342,7 @@ function editIdeaSheet(i) {
   openSheet('Edit ' + i.id, h('div', null,
     field(h('span', null, 'Name', h('i', null, 'short')), nameInput(f, 'idea')),
     destPicker(fd, pt ? () => drawFiles() : null, { story: isAdmin() }),
+    ctFormField(f),
     pt ? field('Media', filesBox, 'Images or a video. Drag to change the order.') : null,
     pt ? field(h('span', null, 'Caption', h('i', null, 'optional')), area(f, 'caption', { rows: 3 })) : null),
   editFoot(async (btn) => {
@@ -5169,6 +5357,7 @@ function editIdeaSheet(i) {
     if (d.channel !== (i.channel || 'Social')) out.channel = d.channel;
     if ((d.variant || '') !== (i.variant || '')) { out.type = d.type; out.variant = d.variant; }
     if (out.channel === 'Story') out.type = 'Story';
+    if ((f.contentType || '') !== (i.contentType || '')) out.contentType = f.contentType || '';
     const work = {};
     if (pt && f.caption !== (pt.draftCaption || '')) work.draftCaption = f.caption;
     if (pt && f.files.join('\n') !== (pt.files || []).join('\n')) work.files = f.files;
@@ -5187,7 +5376,7 @@ function addPostSheet(o) {
   const fd = { dest: o.dest || '', kind: '' };
   const filesBox = h('div');
   const ctBox = h('div');
-  const drawCt = () => fill(ctBox, fd.dest === 'Social' ? ctFormField(f) : null);
+  const drawCt = () => fill(ctBox, ctFormField(f));
   const drawFiles = () => fill(filesBox, filesEditor(f.files, { id: 'Posts', label: f.name || 'post', video: fd.kind === 'Video' }, (links) => { f.files = links; drawFiles(); }));
   drawFiles();
   const send = h('button', { class: 'btn primary' }, 'Send to ' + adminName());
@@ -5196,7 +5385,7 @@ function addPostSheet(o) {
     if (f.name.trim().length > NAME_MAX) { toast('Keep the name to ' + NAME_MAX + ' characters.', true); return; }
     if (destMissing(fd)) { toast(destMissing(fd), true); return; }
     if (!f.files.length) { toast('Add the media first.', true); return; }
-    run(send, 'post.add', { name: f.name.trim(), dest: fd.dest, kind: fd.kind, files: f.files, caption: f.caption, contentType: fd.dest === 'Social' ? f.contentType : '' }, (d) => 'Sent · ' + d.id);
+    run(send, 'post.add', { name: f.name.trim(), dest: fd.dest, kind: fd.kind, files: f.files, caption: f.caption, contentType: f.contentType }, (d) => 'Sent · ' + d.id);
   };
   openSheet(o.dest === 'Campaign' ? 'Add campaign' : 'Add post', h('div', null,
     kindNote('tasks', o.dest === 'Campaign' ? 'A campaign you made.' : 'A post you made, or one you talked about.', 'It goes to ' + adminName() + ' with its own code. No task needed.'),
@@ -5572,7 +5761,7 @@ function postCard(c) {
       on.length ? h('span', { class: 'pfs' }, on.map((p) => pfIcon(p, 12))) : null, h('span', { class: 'sp' }), commentMark(c.id)),
     h('div', { class: 'fc-t', dir: 'auto' }, firstLine(c.idea) || c.id),
     h('div', { class: 'fc-media' }, drive.length ? drive.slice(0, 4).map((u, i) => h('button', { type: 'button', class: 'tile', 'aria-label': video ? 'Play the video' : 'View file ' + (i + 1),
-      onclick: (e) => { e.stopPropagation(); previewSheet(u, Object.assign({ id: c.id, video }, drive.length > 1 ? { files: drive, index: i } : {})); } },
+      onclick: (e) => { e.stopPropagation(); openPic(u, drive, i, { id: c.id, video }); } },
       h('img', { src: CFG.driveWeb + '/thumbnail?id=' + driveIdOf(u) + '&sz=w300', alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }),
       video ? h('span', { class: 'play' }, icon('play')) : null,
       i === 3 && drive.length > 4 ? h('span', { class: 'n' }, '+' + (drive.length - 4)) : null))
@@ -5865,7 +6054,7 @@ function finishedCard(w, can) {
     h('div', { class: 'fc-t', dir: 'auto' }, firstLine(w.name)),
     // Every card is the same size: one row of small pictures (the rest are on its page), then two lines of its text.
     h('div', { class: 'fc-media' }, drive.length ? drive.slice(0, 3).map((u, i) => h('button', { type: 'button', class: 'tile', 'aria-label': isVideoKind(w) ? 'Play the video' : 'View file ' + (i + 1),
-      onclick: (e) => { e.stopPropagation(); previewSheet(u, Object.assign({ id: w.id, video: isVideoKind(w) }, drive.length > 1 ? { files: drive, index: i } : {})); } },
+      onclick: (e) => { e.stopPropagation(); openPic(u, drive, i, { id: w.id, video: isVideoKind(w) }); } },
       h('img', { src: CFG.driveWeb + '/thumbnail?id=' + driveIdOf(u) + '&sz=w300', alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }),
       isVideoKind(w) ? h('span', { class: 'play' }, icon('play')) : null,
       i === 2 && drive.length > 3 ? h('span', { class: 'n' }, '+' + (drive.length - 3)) : null))
@@ -6023,8 +6212,8 @@ function managerContentView() {
 function storiesView() {
   const st = S.state;
   const admin = isAdmin();
-  // The manager: the stories that are ready (approved), and their own on their way.
-  const all = (st.stories || []).filter((x) => !isManager() || x.status === 'Approved' || x.status === 'Posted' || x.mine);
+  // Everyone sees every story (Dec 2026); only its person changes it, only Orwah approves.
+  const all = st.stories || [];
   // Columns, like the tasks: what waits for the OK, what went back for edits, what is approved (ready to go out).
   // The team's own: a story not sent yet (recalled) is with the ones to change. What was posted is behind Archive.
   const newest = (a, b) => (b.sentAt || b.createdAt || '').localeCompare(a.sentAt || a.createdAt || '');
@@ -6035,29 +6224,27 @@ function storiesView() {
     col('Sent', admin ? 'To approve' : 'Waiting approval', admin ? 'Approve' : 'Sent', STAGE.approve.c, sent, admin ? 'Nothing waiting for you.' : 'Nothing waiting. Tap + Story to send one.'),
     col('Edit', 'Needs edits', 'Edits', STAGE.changes.c, edits, 'No edits asked.'),
     col('Approved', 'Approved', 'Approved', STAGE.done.c, ok, 'Nothing approved waiting to go out.')];
-  const archived = all.filter((x) => x.status === 'Posted').length;
-  // The manager's Content is what is ready: one list of the approved stories (and their own that came back or wait).
-  if (isManager()) {
-    const mine = sent.concat(edits);
-    return h('div', null,
-      h('div', { class: 'faces' }, h('button', { type: 'button', class: 'face all archbtn', onclick: () => storiesArchiveSheet() }, 'Archive', archived ? h('span', { class: 'n' }, String(archived)) : null)),
-      mine.length ? [h('div', { class: 'section' }, h('h2', null, 'Yours · on their way')), h('div', { class: 'scards', style: 'margin-bottom:14px' }, mine.map(storyCard))] : null,
-      mine.length ? h('div', { class: 'section' }, h('h2', null, 'Ready')) : null,
-      ok.length ? h('div', { class: 'scards' }, ok.map(storyCard)) : h('div', { class: 'empty' }, 'No stories ready right now.'));
-  }
+  // What went out is in History (every story, by the day it was made, with its dates).
   return h('div', null,
-    h('div', { class: 'faces' }, h('button', { type: 'button', class: 'face all archbtn', onclick: () => storiesArchiveSheet() }, 'Archive', archived ? h('span', { class: 'n' }, String(archived)) : null)),
-    boardView('stories', cols, { start: admin ? (sent.length ? 'Sent' : ok.length ? 'Approved' : 'Sent') : (edits.length ? 'Edit' : 'Sent') }));
+    h('div', { class: 'faces' }, h('button', { type: 'button', class: 'face all archbtn', onclick: () => storiesHistorySheet() }, 'History', all.length ? h('span', { class: 'n' }, String(all.length)) : null)),
+    boardView('stories', cols, { start: admin ? (sent.length ? 'Sent' : ok.length ? 'Approved' : 'Sent') : (edits.some((x) => x.mine) ? 'Edit' : 'Sent') }));
 }
-/** The stories that went out, newest first; one can come back (↩) or be sent back for edits. */
-function storiesArchiveSheet() {
+/** Every story, newest first, under the day it was made; each card says when it was made and when it went out. */
+function storiesHistorySheet() {
   const box = h('div');
   const draw = () => {
-    const items = (S.state.stories || []).filter((x) => x.status === 'Posted').sort((a, b) => (b.postedAt || b.sentAt || '').localeCompare(a.postedAt || a.sentAt || ''));
-    fill(box, items.length ? h('div', { class: 'scards' }, items.map(storyCard)) : h('div', { class: 'empty' }, 'Nothing archived yet.'));
+    const items = (S.state.stories || []).slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    const days = [];
+    items.forEach((x) => {
+      const d = (x.createdAt || '').slice(0, 10);
+      if (!days.length || days[days.length - 1].d !== d) days.push({ d, items: [] });
+      days[days.length - 1].items.push(x);
+    });
+    fill(box, days.length ? days.map((g) => [h('div', { class: 'sh-day' }, g.d ? dayShort(g.d) : 'No date', h('span', { class: 'faint', style: 'font-weight:500' }, ' · ' + g.items.length)),
+      h('div', { class: 'scards' }, g.items.map(storyCard))]) : h('div', { class: 'empty' }, 'No stories yet.'));
   };
   draw();
-  openSheet('Stories archive', box, null, { page: true, back: 'Stories', rebuild: () => { draw(); } });
+  openSheet('Stories history', box, null, { page: true, back: 'Stories', rebuild: () => { draw(); } });
 }
 const STORY_SIGN = { Draft: ['Not sent', 'faint'], Sent: ['Waiting', 'gold'], Edit: ['Needs edits', 'orange'], Approved: ['Approved', 'green'], Posted: ['Posted', 'faint'] };
 function storyCard(s) {
@@ -6074,7 +6261,7 @@ function storyCard(s) {
     acts.push(act('✓ Approve', 'good', () => set('Approved', 'story.decide', { decision: 'approve' }, s.code + ' approved')));
     acts.push(act('↩ Needs edits', 'warn', () => storyNoteSheet(s)));
   }
-  if (s.status === 'Approved' && (admin || s.mine)) acts.push(act('✓ Posted', 'good', () => set('Posted', 'story.posted', {}, s.code + ' · archived')));
+  if (s.status === 'Approved' && (admin || s.mine)) acts.push(act('✓ Posted', 'good', () => set('Posted', 'story.posted', {}, s.code + ' · posted')));
   if (admin && (s.status === 'Approved' || s.status === 'Posted')) acts.push(act('↩ Needs edits', 'warn', () => storyNoteSheet(s)));
   if (s.status === 'Posted' && (admin || s.mine)) acts.push(act('↩', '', () => set('Approved', 'story.posted', { posted: false }, s.code + ' · back')));
   if (s.mine && s.status === 'Sent') acts.push(act('↩ Recall', '', () => ask('Recall ' + s.code + '? ' + adminName() + ' won\'t see it until you send it again.', 'Recall').then((ok) => { if (ok) set('Draft', 'story.recall', {}, 'Recalled'); })));
@@ -6085,6 +6272,7 @@ function storyCard(s) {
       video ? h('span', { class: 'play' }, icon('play')) : null,
       s.files.length > 1 ? h('span', { class: 'sc-n' }, String(s.files.length)) : null),
     h('div', { class: 'sc-row' }, h('span', { class: 'st ' + sign[1] }, sign[0]), h('span', { class: 'sc-code' }, s.code + (admin || !s.mine ? ' · ' + s.by : ''))),
+    h('div', { class: 'sc-dates' }, s.createdAt ? h('div', null, 'Made ' + fmtDT(s.createdAt)) : null, s.postedAt ? h('div', null, 'Posted ' + fmtDT(s.postedAt)) : null),
     s.status === 'Edit' && s.note ? h('div', { class: 'sc-note', dir: 'auto' }, '↩ ' + s.note) : null,
     storyCheck(s),
     acts.length ? h('div', { class: 'sc-acts' }, acts) : null);
@@ -6092,6 +6280,8 @@ function storyCard(s) {
 /** A story, open: its media (one after the other), with its link at the top. */
 function storyPreview(s) {
   const first = s.files[0] || '';
+  // Pictures in it: the viewer (a video among them plays from there). Only videos: the player, as before.
+  if (s.files.some((u) => !/#video$/.test(u))) { imageViewer(s.files, 0, { title: 'Story ' + s.code, link: { kind: 'story', key: s.key } }); return; }
   previewSheet(first.replace(/#video$/, ''), { video: /#video$/.test(first), files: s.files.length > 1 ? s.files.map((u) => u.replace(/#video$/, '')) : null,
     title: 'Story ' + s.code, link: { kind: 'story', key: s.key } });
 }
@@ -7191,17 +7381,52 @@ function platformSheet(name) {
 function appSettingsView() {
   const st = S.state;
   const set = st.settings;
-  const listEditor = (key, items, label) => {
+  // A list that saves itself: Add (or Enter), ✕ takes one off, and (content types) tap one to rename it. No Save button.
+  const listEditor = (key, items, label, canRename) => {
     const items2 = items.slice();
     const box = h('div');
     const add = { v: '' };
+    let editing = -1;
+    const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+    const save = (msg, extra) => run(null, 'settings.save', Object.assign({ [key]: items2.slice() }, extra || {}), msg);
+    const addNow = () => {
+      const v = add.v.trim().replace(/,/g, ' ').replace(/\s+/g, ' ');
+      if (!v) return;
+      add.v = '';
+      if (items2.some((x) => same(x, v))) { toast(v + ' is in the list already.'); draw(); return; }
+      items2.push(v);
+      draw();
+      save(v + ' added');
+    };
+    const rename = (i, v) => {
+      editing = -1;
+      v = String(v || '').trim().replace(/,/g, ' ').replace(/\s+/g, ' ');
+      const was = items2[i];
+      if (!v || v === was) { draw(); return; }
+      if (items2.some((x, j) => j !== i && same(x, v))) { toast(v + ' is in the list already.'); draw(); return; }
+      items2[i] = v;
+      draw();
+      save(was + ' → ' + v, { renamed: { from: was, to: v } });
+    };
     const draw = () => fill(box,
-      h('div', { class: 'chips' }, items2.map((x, i) => h('span', { class: 'chip' }, x,
-        h('button', { type: 'button', class: 'btn ghost tiny', style: 'min-height:20px;padding:0 2px;color:var(--faint)', 'aria-label': 'Remove ' + x, onclick: () => { items2.splice(i, 1); draw(); } }, '✕')))),
+      h('div', { class: 'chips' }, items2.map((x, i) => {
+        if (editing === i) {
+          let done = false;
+          const ed = h('input', { class: 'in', dir: 'auto', value: x, 'aria-label': 'New name for ' + x, style: 'min-height:32px;padding:4px 10px;width:150px',
+            onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); done = true; rename(i, ed.value); } else if (e.key === 'Escape') { done = true; editing = -1; draw(); } },
+            onblur: () => { if (!done) { done = true; rename(i, ed.value); } } });
+          requestAnimationFrame(() => { ed.focus(); ed.select(); });
+          return ed;
+        }
+        return h('span', { class: 'chip' },
+          canRename ? h('button', { type: 'button', class: 'btn ghost tiny', style: 'min-height:20px;padding:0 2px;font-size:13.5px;font-weight:inherit', title: 'Tap to rename', 'aria-label': 'Rename ' + x, onclick: () => { editing = i; draw(); } }, x) : x,
+          h('button', { type: 'button', class: 'btn ghost tiny', style: 'min-height:20px;padding:0 2px;color:var(--faint)', 'aria-label': 'Remove ' + x,
+            onclick: () => { items2.splice(i, 1); editing = -1; draw(); save(x + ' removed'); } }, '✕'));
+      })),
       h('div', { class: 'row', style: 'margin-top:10px' },
-        h('div', { class: 'grow' }, input(add, 'v', { placeholder: 'Add a ' + label.toLowerCase() })),
-        h('button', { class: 'btn small', onclick: () => { const v = add.v.trim(); if (v) { items2.push(v); add.v = ''; draw(); } } }, 'Add')),
-      h('button', { class: 'btn primary small', style: 'margin-top:10px', onclick: (e) => run(e.currentTarget, 'settings.save', { [key]: items2 }, 'Saved') }, 'Save'));
+        h('div', { class: 'grow' }, input(add, 'v', { placeholder: 'Add a ' + label.toLowerCase(), onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); addNow(); } } })),
+        h('button', { class: 'btn small', onclick: addNow }, 'Add')),
+      h('div', { class: 'small faint', style: 'margin-top:6px' }, canRename ? 'Saved as you go. Tap one to rename it: its posts keep it, with the new name.' : 'Saved as you go.'));
     draw();
     return box;
   };
@@ -7222,8 +7447,8 @@ function appSettingsView() {
     h('div', { class: 'list', style: 'margin-top:4px' }, lrow({ onclick: activitySheet, left: h('span', { class: 'pfbox' }, icon('clock')), title: 'Activity', sub: 'Who did what, newest first', end: [icon('next')] })),
     h('div', { class: 'section' }, h('h2', null, 'Idea types')), h('div', { class: 'card' }, listEditor('types', set.types, 'Type')),
     h('div', { class: 'section' }, h('h2', null, 'Content types')), h('div', { class: 'card' },
-      h('div', { class: 'small muted', style: 'margin-bottom:8px' }, 'What a social post is: educational, entertaining, engagement… Picked on a new task, a plan card and a post.'),
-      listEditor('contentTypes', st.contentTypes || [], 'Content type')),
+      h('div', { class: 'small muted', style: 'margin-bottom:8px' }, 'What a piece of work is: educational, entertaining, engagement… Picked on a new task, a plan card, a post, a blog, a campaign or a story task.'),
+      listEditor('contentTypes', st.contentTypes || [], 'Content type', true)),
     h('div', { class: 'section' }, h('h2', null, 'Work hours')), h('div', { class: 'card' }, hoursBox),
     h('div', { class: 'section' }, h('h2', null, 'App name')), h('div', { class: 'card' }, input(app, 'appName'),
       h('button', { class: 'btn primary small', style: 'margin-top:10px', onclick: (e) => run(e.currentTarget, 'settings.save', { appName: app.appName }, 'Saved') }, 'Save')));
